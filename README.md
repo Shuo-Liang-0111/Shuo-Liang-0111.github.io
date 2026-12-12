@@ -13,6 +13,7 @@ sitemap.xml                         # 站点地图
 images/avatar.webp                  # 压缩优化后的 320×320 头像（保留 avatar.png 兜底）
 images/evening-coast*.webp          # 桌面与移动端暮色海岸插画
 images/coast-whale-mask.svg         # 鲸鱼微动效遮罩
+images/paper-aaaworld.webp          # AAAWorld 论文图 1，保留原比例
 images/paper-ra-bench-teaser.webp   # RA-Bench Figure 1 裁切主图
 images/paper-dfpr-result.webp       # DFPR 核心结果图
 images/experience-*                 # Experience 区域的机构与学校标识
@@ -28,14 +29,21 @@ files/Shuo_Liang_CV.pdf             # 英文简历，页眉 CV 按钮指向这�
 
 直接编辑 `index.html` 中对应的语义区块即可：
 
-- **新增论文** — 复制 `<article class="paper">` 并在脚本顶部 `BIBTEX` 对象中追加条目
+- **新增论文** — 在 `#papers` 复制一条 `<article class="paper" id="…">`，设置唯一锚点，并更新页面顶部 JSON-LD 的 `ScholarlyArticle`。复制引用时，按钮的 `data-bib` 按 `alternateName` 查找完整题名和作者列表。首页的 Latest paper 指向最新一篇的锚点。
 - **新增经历** — 复制 `<article class="xp">`，时间轴连线会自动按首尾机构图标中心对齐
 - **更新简历** — 覆盖 `files/Shuo_Liang_CV.pdf` 并同步更新 `sitemap.xml` 中的日期
+- **更新动态** — 在 `#news` 中按日期倒序维护，发布时同步更新页脚和 `sitemap.xml` 的首页日期。
 
 ## 设计与工程约定
 
 - **视觉母题**：保留「日落前 / 日落后」双主题 WebGL 暮色流云与海岸鲸鱼微视差；正文采用暖羊皮纸 / 暖深咖质感，暗色模式下配图与机构标识使用柔和暖米白衬底。
 - **排版与文案**：标题使用 `Shippori Mincho`，正文使用 `Figtree`；文案按学术审稿标准去冗余，拆分 `Papers`（科学问题、规模、核心发现与指标）与 `Experience`（角色分工、工程实现与合作关系）的职责。
-- **交互细节**：顶部滑动胶囊导航 + 阅读进度细线、移动端毛玻璃目录抽屉、论文配图弹性 Lightbox 放大查看、`BibTeX` 与邮箱一键复制（带悬浮 Toast 反馈）、外链新标签页打开与轻量箭头位移，并完整兼容 `prefers-reduced-motion`。
+- **交互细节**：顶部导航和阅读进度、手机目录、`BibTeX` 与邮箱复制、外链新标签页。点击论文配图打开原生 `dialog`，再次点击可按原尺寸查看，按 Esc 关闭。支持 `prefers-reduced-motion`。
 - **检索与性能**：内嵌 `JSON-LD`（`Person` + `ScholarlyArticle`）及 Open Graph / Twitter Card 元数据；头像以 `avatar.webp`（约 11 KB）替代近 2 MB 原图，首屏更轻快。
 - **署名与联络**：对外邮箱统一使用 Gmail（`liangshuo0111@gmail.com`），发表署名统一使用 `Shuo Liang`；`RA-Bench` 审稿期间标注为 `Submitted to ICLR 2027`。
+
+## AAAWorld
+
+- [arXiv:2611.38800](https://arxiv.org/abs/2611.38800) 于 2026 年 11 月 28 日提交，主页和英文简历使用公开题名。
+- [论文第 6 节](https://arxiv.org/html/2611.38800v1#S6) 标明前四位作者同等贡献。主页和简历中的 Second author 按贡献分组，引用数据保留全部 51 位作者的公开顺序。
+- 预览图来自 Zhou 等人的 [AAAWorld 图 1](https://arxiv.org/html/2611.38800v1/AAAWorld_Fig1_wall_layout_1114_HQ.png)，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，由 PNG 转码为 WebP。
