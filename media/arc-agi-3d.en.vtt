@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00.540 --> 00:02.120
+Return the books.
+
+00:02.830 --> 00:04.684
+Which shelf does each one go on?
+
+00:05.700 --> 00:07.633
+The color on the spine tells you.
+
+00:10.680 --> 00:13.046
+This is ARC-AGI-3D.
+
+00:15.380 --> 00:18.749
+Twelve simulated environments.
+Forty-eight tasks.
+
+00:19.120 --> 00:21.542
+Two prompts. Standard and abstract.
+
+00:22.190 --> 00:25.278
+In Semantic control,
+one command picks up the book.
+
+00:26.120 --> 00:29.379
+In Native control,
+the agent has to guide the gripper.
+
+00:30.350 --> 00:32.462
+Two books. Three different routes.
+
+00:33.980 --> 00:36.038
+This participant finishes first.
+
+00:37.470 --> 00:40.817
+VISTA takes a longer route,
+but puts both books away.
+
+00:41.770 --> 00:45.666
+After 11 penalties,
+the baseline has no energy left.
+
+00:46.360 --> 00:49.857
+Each of ten systems faced all 96 variants.
+
+00:50.060 --> 00:54.110
+VISTA led the agents, completing 45.8%.
+
+00:54.430 --> 00:57.564
+For people, the rate was 88.1%.
+
+00:58.120 --> 01:02.719
+With the same base model,
+completions ranged from 17 to 44.
+
+01:03.340 --> 01:06.897
+What if you simply ask,
+“Replace the guest-room supplies”?
+
+01:08.030 --> 01:10.985
+VISTA described nearly the same
+share of steps.
+
+01:12.330 --> 01:14.374
+Yet it finished six fewer tasks.
+
+01:16.160 --> 01:18.654
+Does practice on a related task help?
+
+01:19.050 --> 01:21.941
+After practice,
+VISTA finished four more tasks.
+
+01:22.690 --> 01:25.374
+The Continual Harness solved three fewer.
+
+01:26.110 --> 01:29.751
+At level four,
+a timed emergency interrupts the job.
+
+01:30.010 --> 01:32.269
+The original job still needs doing.
+
+01:33.100 --> 01:37.267
+People finished 192 of 240 trials.
+
+01:37.470 --> 01:40.024
+Across all ten systems? Just four.
+
+01:40.900 --> 01:44.714
+Three successes followed a response.
+One followed prevention.
+
+01:45.290 --> 01:48.268
+On the Native track,
+there’s no interact button.
+
+01:49.420 --> 01:51.887
+Watch the two arms
+take hold of the crate.
+
+01:52.940 --> 01:56.689
+Both grippers have to hold
+as the robot backs up and turns.
+
+01:57.920 --> 02:00.509
+The grippers open
+just above the table.
+
+02:02.310 --> 02:04.013
+When is a task really done?
+
+02:04.360 --> 02:07.529
+The shutter is still moving
+when the task signals success.
+
+02:08.230 --> 02:13.774
+Physics checks caught early success signals
+on 31 of 44 rigid-body routes.
+
+02:14.130 --> 02:20.229
+Using object positions and contact data,
+we planned a successful run for all 48 tasks.
+
+02:21.240 --> 02:23.209
+Can an agent do it on its own?
+
+02:25.360 --> 02:27.445
+Try ARC-AGI-3D.
