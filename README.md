@@ -1,11 +1,16 @@
 # Shuo-Liang-0111.github.io
 
-个人学术主页。纯静态单文件架构，零框架，零构建步骤。
+个人学术主页和中英文研究博客。GitHub Pages 直接托管静态页面，无需构建。
 
 ## 结构
 
 ```
-index.html                          # 全部结构、样式、交互与 JSON-LD 元数据
+index.html                          # 个人主页及主要导航
+blogs/index.html                    # 博客目录
+blogs/blog.css                      # 博客排版、深色模式与移动端布局
+blogs/blog.js                       # 语言切换、阅读进度和目录导航
+blogs/real2sim-validation/           # 第一篇研究随笔和抽屉示意图
+blogs/feed.xml                      # Atom 订阅源
 robots.txt                          # 搜索引擎抓取规则
 sitemap.xml                         # 站点地图
 *.woff2                             # Shippori Mincho 与 Figtree 本地字体子集
@@ -29,6 +34,14 @@ files/Shuo_Liang_CV.pdf             # 英文简历，页眉 CV 按钮指向这�
 仓库名为 `Shuo-Liang-0111.github.io`，在 Settings → Pages → Source 选择 `main` 分支根目录即可自动发布至 <https://shuo-liang-0111.github.io/>。
 
 ## 维护说明
+
+### 发布研究随笔
+
+每篇文章使用独立的 `blogs/<slug>/index.html`。中文和英文共用章节锚点，分别用 `.zh` 和 `.en` 标记，语言链接使用 `?lang=zh` 或 `?lang=en`。页面直接包含 MathML 公式、HTML 表格和流程图，无需浏览器端的公式库。为表格的每个数据单元格设置与列标题对应的 `data-label`，以便手机竖排显示。
+
+新增文章时在 `blogs/index.html` 顶部增加文章预览，更新主页的 `#blog` 区域、`blogs/feed.xml` 和 `sitemap.xml`。保留旧文链接。按章节顺序同步维护目录和正文，检查语言切换前后的定位。
+
+### 更新主页
 
 直接编辑 `index.html` 中对应的语义区块即可：
 

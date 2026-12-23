@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-Hans" data-lang="zh" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="Blog · 梁朔" data-en="Blog · Shuo Liang">Blog · 梁朔</title>
+<meta name="description" content="梁朔的研究随笔，记录具身智能、物理仿真与模型评测中的问题和思考。">
+<meta name="author" content="Shuo Liang">
+<link rel="canonical" href="https://shuo-liang-0111.github.io/blogs/">
+<link rel="alternate" hreflang="zh-Hans" href="https://shuo-liang-0111.github.io/blogs/?lang=zh">
+<link rel="alternate" hreflang="en" href="https://shuo-liang-0111.github.io/blogs/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://shuo-liang-0111.github.io/blogs/">
+<link rel="alternate" type="application/atom+xml" title="Shuo Liang · Blog" href="./feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Blog · 梁朔">
+<meta property="og:description" content="梁朔的研究随笔，记录具身智能、物理仿真与模型评测中的问题和思考。">
+<meta property="og:site_name" content="Shuo Liang">
+<meta property="og:url" content="https://shuo-liang-0111.github.io/blogs/">
+<meta property="og:image" content="https://shuo-liang-0111.github.io/images/evening-coast.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fcbd4'/%3E%3Cstop offset='.55' stop-color='%23f0c3b2'/%3E%3Cstop offset='1' stop-color='%23fbdc9c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M14 30c0-5 5-8 9-6 2-6 12-7 15-1 5-1 9 2 9 7 0 4-3 6-7 6H21c-4 0-7-2-7-6z' fill='%23fffaf0' opacity='.95'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./../figtree-latin.woff2">
+<script>
+(() => {
+  const root=document.documentElement;
+  let theme;
+  try { theme=localStorage.getItem('theme') } catch {}
+  root.dataset.theme=['light','dark'].includes(theme) ? theme : matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  if(new URLSearchParams(location.search).get('lang')==='en') { root.dataset.lang='en';root.lang='en' }
+})()
+</script>
+<link rel="stylesheet" href="./blog.css">
+<script src="./blog.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "url": "https://shuo-liang-0111.github.io/blogs/",
+  "name": "Shuo Liang · Blog",
+  "author": {
+    "@type": "Person",
+    "name": "Shuo Liang",
+    "alternateName": "梁朔",
+    "url": "https://shuo-liang-0111.github.io/"
+  },
+  "inLanguage": [
+    "zh-Hans",
+    "en"
+  ],
+  "description": "梁朔的研究随笔，记录具身智能、物理仿真与模型评测中的问题和思考。"
+}
+</script>
+</head>
+<body class="archive">
+<a class="skip" href="#main"><span lang="zh-Hans" class="zh">跳至正文</span><span lang="en" class="en">Skip to content</span></a>
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="./../"><svg aria-hidden="true" width="30" height="27" viewBox="0 0 32 28" fill="none"><path d="M6.5 15a9.5 9.5 0 1 1 19 0" fill="var(--sun)"/><path d="M1 16q6-3 15 0t15 0M5 20.5q5-2 11 0t11 0M10 24.5q3-1 6 0t6 0" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>Shuo Liang</a>
+    <nav aria-label="Navigation">
+      <a class="home-link" href="./../"><span lang="zh-Hans" class="zh">首页</span><span lang="en" class="en">Home</span></a>
+      <a class="nav-blog" href="./" data-local aria-current="page"><span lang="zh-Hans" class="zh">博客</span><span lang="en" class="en">Blog</span></a>
+      <div class="language" role="group" aria-label="语言 / Language"><button type="button" data-lang-switch="zh" aria-pressed="true" lang="zh-Hans">中文</button><button type="button" data-lang-switch="en" aria-pressed="false" lang="en">EN</button></div>
+      <button class="theme" type="button" aria-label="明暗模式 / Toggle theme"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M10 2.6a7.4 7.4 0 0 1 0 14.8z" fill="currentColor"/></svg></button>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <header class="archive-head">
+    <h1>Blog</h1>
+    <p><span lang="zh-Hans" class="zh">记录我在具身智能、仿真和模型评测中遇到的问题。</span><span lang="en" class="en">Notes on embodied AI, simulation and model evaluation.</span></p>
+  </header>
+  <article class="feature">
+    <div class="cover"><img src="real2sim-validation/drawer.svg" alt="" width="480" height="326"></div>
+    <div>
+      <div class="meta"><span lang="zh-Hans" class="zh">研究随笔</span><span lang="en" class="en">Research note</span><span>·</span><time datetime="2026-12-23"><span lang="zh-Hans" class="zh">2026 年 12 月 23 日</span><span lang="en" class="en">Dec 23, 2026</span></time><span>·</span><span lang="zh-Hans" class="zh">约 20 分钟</span><span lang="en" class="en">20 min read</span></div>
+      <h2 class="zh" lang="zh-Hans"><a href="real2sim-validation/">超越「看起来像」<span class="sr">：</span><span>双向物理残差视角下的 Real2Sim 验证与对齐</span></a></h2>
+      <h2 class="en" lang="en"><a href="real2sim-validation/?lang=en">Beyond Visual Similarity<span class="sr">: </span><span>Validating and Aligning Real2Sim with Bidirectional Physical Residuals</span></a></h2>
+      <p><span lang="zh-Hans" class="zh">仿真里的抽屉一拉就开，真机却卡住了。机器人能不能用自己的运动轨迹，找出仿真究竟错在哪里？</span><span lang="en" class="en">A simulated drawer opens perfectly. The real one jams. Can a robot’s own motion tell us which part of the simulation to fix?</span></p>
+      <div class="route"><span lang="zh-Hans" class="zh">阅读全文</span><span lang="en" class="en">Read the essay</span><span aria-hidden="true">→</span></div>
+    </div>
+  </article>
+</main>
+<footer class="sitefoot wrap">
+  <a href="./../">←　Shuo Liang</a>
+  <a href="./feed.xml" class="feed" aria-label="Atom feed"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="4" cy="16" r="1" fill="currentColor"/><path d="M3 9a8 8 0 0 1 8 8M3 3a14 14 0 0 1 14 14"/></svg>Atom</a>
+</footer>
+</body>
+</html>

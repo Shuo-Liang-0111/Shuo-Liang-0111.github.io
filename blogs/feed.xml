@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-Hans">
+  <id>https://shuo-liang-0111.github.io/blogs/</id>
+  <title>Shuo Liang · Blog</title>
+  <link rel="self" href="https://shuo-liang-0111.github.io/blogs/feed.xml"/>
+  <link rel="alternate" href="https://shuo-liang-0111.github.io/blogs/"/>
+  <updated>2026-12-23T00:00:00+08:00</updated>
+  <author><name>Shuo Liang</name><uri>https://shuo-liang-0111.github.io/</uri></author>
+  <entry>
+    <id>https://shuo-liang-0111.github.io/blogs/real2sim-validation/</id>
+    <title>超越「看起来像」：双向物理残差视角下的 Real2Sim 验证与对齐</title>
+    <link rel="alternate" hreflang="zh-Hans" href="https://shuo-liang-0111.github.io/blogs/real2sim-validation/"/>
+    <link rel="alternate" hreflang="en" href="https://shuo-liang-0111.github.io/blogs/real2sim-validation/?lang=en"/>
+    <updated>2026-12-23T00:00:00+08:00</updated>
+    <summary>仿真里的抽屉一拉就开，真机却卡住了。机器人能不能用自己的运动轨迹，找出仿真究竟错在哪里？</summary>
+  </entry>
+</feed>

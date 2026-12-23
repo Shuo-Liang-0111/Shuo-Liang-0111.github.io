@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-Hans" data-lang="zh" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-zh="超越「看起来像」：双向物理残差视角下的 Real2Sim 验证与对齐 · 梁朔" data-en="Beyond Visual Similarity: Validating and Aligning Real2Sim with Bidirectional Physical Residuals · Shuo Liang">超越「看起来像」：双向物理残差视角下的 Real2Sim 验证与对齐 · 梁朔</title>
+<meta name="description" content="仿真里的抽屉一拉就开，真机却卡住了。机器人能不能用自己的运动轨迹，找出仿真究竟错在哪里？">
+<meta name="author" content="Shuo Liang">
+<link rel="canonical" href="https://shuo-liang-0111.github.io/blogs/real2sim-validation/">
+<link rel="alternate" hreflang="zh-Hans" href="https://shuo-liang-0111.github.io/blogs/real2sim-validation/?lang=zh">
+<link rel="alternate" hreflang="en" href="https://shuo-liang-0111.github.io/blogs/real2sim-validation/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://shuo-liang-0111.github.io/blogs/real2sim-validation/">
+<link rel="alternate" type="application/atom+xml" title="Shuo Liang · Blog" href="../feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="超越「看起来像」：双向物理残差视角下的 Real2Sim 验证与对齐 · 梁朔">
+<meta property="og:description" content="仿真里的抽屉一拉就开，真机却卡住了。机器人能不能用自己的运动轨迹，找出仿真究竟错在哪里？">
+<meta property="og:site_name" content="Shuo Liang">
+<meta property="og:url" content="https://shuo-liang-0111.github.io/blogs/real2sim-validation/">
+<meta property="og:image" content="https://shuo-liang-0111.github.io/blogs/real2sim-validation/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="超越「看起来像」 · 梁朔的 Real2Sim 研究随笔，配图标出抽屉接触点与运动方向">
+<meta name="twitter:image" content="https://shuo-liang-0111.github.io/blogs/real2sim-validation/preview.png">
+<meta property="article:published_time" content="2026-12-23T00:00:00+08:00">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fcbd4'/%3E%3Cstop offset='.55' stop-color='%23f0c3b2'/%3E%3Cstop offset='1' stop-color='%23fbdc9c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M14 30c0-5 5-8 9-6 2-6 12-7 15-1 5-1 9 2 9 7 0 4-3 6-7 6H21c-4 0-7-2-7-6z' fill='%23fffaf0' opacity='.95'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../figtree-latin.woff2">
+<script>
+(() => {
+  const root=document.documentElement;
+  let theme;
+  try { theme=localStorage.getItem('theme') } catch {}
+  root.dataset.theme=['light','dark'].includes(theme) ? theme : matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  if(new URLSearchParams(location.search).get('lang')==='en') { root.dataset.lang='en';root.lang='en' }
+})()
+</script>
+<link rel="stylesheet" href="../blog.css">
+<script src="../blog.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "url": "https://shuo-liang-0111.github.io/blogs/real2sim-validation/",
+  "name": "超越「看起来像」：双向物理残差视角下的 Real2Sim 验证与对齐",
+  "author": {
+    "@type": "Person",
+    "name": "Shuo Liang",
+    "alternateName": "梁朔",
+    "url": "https://shuo-liang-0111.github.io/"
+  },
+  "inLanguage": [
+    "zh-Hans",
+    "en"
+  ],
+  "description": "仿真里的抽屉一拉就开，真机却卡住了。机器人能不能用自己的运动轨迹，找出仿真究竟错在哪里？",
+  "headline": "超越「看起来像」：双向物理残差视角下的 Real2Sim 验证与对齐",
+  "alternativeHeadline": "Beyond Visual Similarity: Validating and Aligning Real2Sim with Bidirectional Physical Residuals",
+  "datePublished": "2026-12-23",
+  "image": "https://shuo-liang-0111.github.io/blogs/real2sim-validation/preview.png",
+  "isPartOf": {
+    "@type": "Blog",
+    "name": "Shuo Liang · Blog",
+    "url": "https://shuo-liang-0111.github.io/blogs/"
+  },
+  "keywords": "Real2Sim2Real, physical validation, causal attribution, Physical RSI"
+}
+</script>
+</head>
+<body class="reader">
+<a class="skip" href="#main"><span lang="zh-Hans" class="zh">跳至正文</span><span lang="en" class="en">Skip to content</span></a>
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="../../"><svg aria-hidden="true" width="30" height="27" viewBox="0 0 32 28" fill="none"><path d="M6.5 15a9.5 9.5 0 1 1 19 0" fill="var(--sun)"/><path d="M1 16q6-3 15 0t15 0M5 20.5q5-2 11 0t11 0M10 24.5q3-1 6 0t6 0" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>Shuo Liang</a>
+    <nav aria-label="Navigation">
+      <a class="home-link" href="../../"><span lang="zh-Hans" class="zh">首页</span><span lang="en" class="en">Home</span></a>
+      <a class="nav-blog" href="../" data-local aria-current="location"><span lang="zh-Hans" class="zh">博客</span><span lang="en" class="en">Blog</span></a>
+      <div class="language" role="group" aria-label="语言 / Language"><button type="button" data-lang-switch="zh" aria-pressed="true" lang="zh-Hans">中文</button><button type="button" data-lang-switch="en" aria-pressed="false" lang="en">EN</button></div>
+      <button class="theme" type="button" aria-label="明暗模式 / Toggle theme"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M10 2.6a7.4 7.4 0 0 1 0 14.8z" fill="currentColor"/></svg></button>
+    </nav>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+<main id="main">
+  <header class="mast wrap">
+    <div class="mast-copy">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="../" data-local><span lang="zh-Hans" class="zh">博客</span><span lang="en" class="en">Blog</span></a><span aria-hidden="true">/</span><span lang="zh-Hans" class="zh">研究随笔</span><span lang="en" class="en">Research note</span></nav>
+      <h1 class="zh" lang="zh-Hans">超越「看起来像」<span class="sr">：</span><span class="subtitle">双向物理残差视角下的 Real2Sim 验证与对齐</span></h1>
+      <h1 class="en" lang="en">Beyond Visual Similarity<span class="sr">: </span><span class="subtitle">Validating and Aligning Real2Sim with Bidirectional Physical Residuals</span></h1>
+      <p class="intro"><span lang="zh-Hans" class="zh">仿真里的抽屉一拉就开，真机却卡住了。机器人能不能用自己的运动轨迹，找出仿真究竟错在哪里？</span><span lang="en" class="en">A simulated drawer opens perfectly. The real one jams. Can a robot’s own motion tell us which part of the simulation to fix?</span></p>
+      <div class="byline">
+        <a href="../../" class="profile"><img src="../../images/avatar.webp" width="41" height="41" alt=""><span lang="zh-Hans" class="zh">梁朔</span><span lang="en" class="en">Shuo Liang</span></a>
+        <div class="meta"><time datetime="2026-12-23"><span lang="zh-Hans" class="zh">2026 年 12 月 23 日</span><span lang="en" class="en">Dec 23, 2026</span></time><span>·</span><span lang="zh-Hans" class="zh">约 20 分钟</span><span lang="en" class="en">20 min read</span></div>
+      </div>
+    </div>
+    <a class="drawing" href="#example" aria-label="查看抽屉案例 / Jump to the drawer example"><img src="drawer.svg" alt="" width="480" height="326"></a>
+  </header>
+  <div class="reading wrap">
+    <aside class="guide">
+      <button aria-expanded="false" aria-controls="contents" class="toc-toggle" type="button">
+        <svg viewBox="0 0 20 20" width="17" height="17" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M1 4h2m3 0h13M1 10h2m3 0h13M1 16h2m3 0h13"/></svg>
+        <span lang="zh-Hans" class="zh">目录</span><span lang="en" class="en">Contents</span><span class="current"></span>
+        <svg class="chev" viewBox="0 0 16 16" width="16" height="16" stroke="currentColor" fill="none" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+      </button>
+      <nav class="toc" id="contents" aria-label="文章目录 / Contents">
+        <p><span lang="zh-Hans" class="zh">文章目录</span><span lang="en" class="en">Contents</span></p>
+        <ol>
+      <li><a href="#summary"><span lang="zh-Hans" class="zh">核心摘要</span><span lang="en" class="en">Summary</span></a></li>
+      <li><a href="#paradox"><span class="num">01</span><span lang="zh-Hans" class="zh">仿真的悖论</span><span lang="en" class="en">The paradox</span></a></li>
+      <li><a href="#diagnosis"><span class="num">02</span><span lang="zh-Hans" class="zh">沿接触轨迹诊断</span><span lang="en" class="en">Contact and causality</span></a></li>
+      <li><a href="#mechanism"><span class="num">03</span><span lang="zh-Hans" class="zh">双向验证闭环</span><span lang="en" class="en">The two-way loop</span></a></li>
+      <li class="sub"><a href="#caliper"><span class="num">3.1</span><span lang="zh-Hans" class="zh">本体卡尺</span><span lang="en" class="en">Proprioceptive caliper</span></a></li>
+      <li class="sub"><a href="#margin"><span class="num">3.2</span><span lang="zh-Hans" class="zh">迁移裕量</span><span lang="en" class="en">Transfer margin</span></a></li>
+      <li class="sub"><a href="#example"><span class="num">3.3</span><span lang="zh-Hans" class="zh">开抽屉取盒</span><span lang="en" class="en">Opening a drawer</span></a></li>
+      <li><a href="#comparison"><span class="num">04</span><span lang="zh-Hans" class="zh">与现有方法对比</span><span lang="en" class="en">Related approaches</span></a></li>
+      <li><a href="#limits"><span class="num">05</span><span lang="zh-Hans" class="zh">边界与验证计划</span><span lang="en" class="en">Limits and tests</span></a></li>
+      <li><a href="#closing"><span lang="zh-Hans" class="zh">结语</span><span lang="en" class="en">Closing thoughts</span></a></li>
+        </ol>
+        <a class="to-top" href="#top">↑　<span lang="zh-Hans" class="zh">返回顶部</span><span lang="en" class="en">Back to top</span></a>
+      </nav>
+    </aside>
+    <article class="prose">
+      <section id="summary" tabindex="-1">
+        <div class="zh" lang="zh-Hans">
+<p class="lead">当 Coding Agent 与基础模型让「建一个仿真世界」变得越来越便宜，具身智能的真正瓶颈正在从<strong>如何生成场景</strong>转向<strong>如何证明仿真里的物理结论在现实中成立</strong>。把「单点外观验证」重写为<strong>反向因果分解</strong>与<strong>正向残差裕量</strong>的双向对偶，可以将 Real→Sim 诊断、Sim→Real 预判、定向精修与 Physical RSI 的缩放串联成同一条主线。</p>
+<h2>核心摘要（TL;DR）</h2>
+<ul>
+<li><strong>建造器已经开始过剩，真正崩塌的是验证标尺。</strong> 2026 年底的一批前沿实证指向了同一个尴尬现实：在公开的 <code>RoboSimReady</code> 评测日志里，把顶尖 Coding Agent 的建世界时间拉长 3 倍，画面相似度涨了，任务成功率却原地打转；在 NVIDIA <code>Narcissus</code> 表 4 中，领先的 Agentic Real2Sim 系统在自家仿真里拿到 <strong>35/35</strong>，上真机却跌到 <strong>0/3</strong>；而 <code>YUBI-Real2Sim</code>、<code>Ninety-Six Percent Correct</code> 与 <code>Correlation Is Not Agreement</code> 接连证明，静态画质指标、VLM 裁判与黑盒相关系数都兜不住真实的物理迁移决策。</li>
+<li><strong>不只是 Sim2Real 难验证，连 Real2Sim 用「看图或看终态」来验也在系统性撒谎。</strong> 物理操控是被接触瞬间切开的因果链：反向（<code>Real → Sim</code>）只看画面或终态成功率，会导致执行器滞后、外参偏移、错接触与动力学误差互相掩盖；正向（<code>Sim → Real</code>）把带残差的重建当成确定真值去搜索，越强的优化器反而越容易贴着建模漏洞走出「仿真满分、真机归零」的脆弱轨迹。</li>
+<li><strong>核心解法：同一组仿真器原生物理残差上的「双向对偶」。</strong> 不靠动捕、不靠物体 6D 位姿真值、不堆砌视觉大模型工具、也不做不可计算的抽象搜索：
+<ol>
+<li><strong>反向（<code>Real → Sim</code>）</strong>：把机器人自身毫米级精度的关节运动学 <code>FK(q)</code> 当作<strong>「本体卡尺」</strong>，沿因果顺序量出 5 维可观测残差（执行 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\to</annotation></semantics></math> 空域碰撞 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\to</annotation></semantics></math> 接触表面距离 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\to</annotation></semantics></math> 运动副约束 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\to</annotation></semantics></math> 接触后动态），第一个超阈值的残差项直接给出零启发式的故障归因，并跨场景沉淀出该 <code>(机器人, 建造器)</code> 组合的实测残差包络 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math>。</li>
+<li><strong>正向（<code>Sim → Real</code>）</strong>：面对全新场景，<strong>无需真机试探</strong>——直接把候选轨迹丢进单个 GPU 仿真器，在带<strong>视角可见性权重</strong>的校准微扰池上跑一轮并行 rollout（<code>&lt; 1 s</code>），同时算出<strong>迁移裕量</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> 与<strong>因子敏感度归因</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">S_k</annotation></semantics></math>：提前拦住脆弱轨迹、让外观等零敏感维度自动停机、优先用算力重规划绕开高敏边界，只在绕不开时把精确到零件和物理层的诊断指令交给 Agent 定向精修。</li>
+</ol>
+</li>
+<li><strong>守住诚实的边界。</strong> 历史标定的残差包络不可能预知完全不可见的内部隐藏结构（例如抽屉暗扣），无触觉/无动捕下的极细微手内打滑也存在观测盲区。因此这不是「纯仿真消灭真机」的乌托邦，而是用最少真实交互换取最大有效算力探索的<strong>最小可计算闭环</strong>——下文末尾给出了可在 1 周内直接动手证伪的诊断方案。</li>
+</ul>
+</div>
+        <div class="en" lang="en">
+<p class="lead">As coding agents and foundation models make it cheaper to build simulated worlds, the central question for embodied AI is shifting from <strong>how to generate a scene</strong> to <strong>how to tell whether a physical conclusion drawn in simulation holds in the real world</strong>. We can look beyond the appearance of a single reconstruction by pairing <strong>causal error analysis in the reverse direction</strong> with <strong>a transfer margin under residual uncertainty in the forward direction</strong>. This connects Real→Sim diagnosis, Sim→Real prediction, targeted refinement and the scaling of physical recursive self-improvement (Physical RSI).</p>
+<h2>Summary (TL;DR)</h2>
+<ul>
+<li><strong>We have plenty of ways to build a world. How do we know which worlds to trust?</strong> Studies from late 2026 give us reason to pause. In the public <code>RoboSimReady</code> logs, tripling the time a leading coding agent spent building a scene improved visual similarity while task success barely moved. In Table 4 of NVIDIA’s <code>Narcissus</code>, leading agentic Real2Sim systems scored <strong>35/35</strong> in their own simulations and <strong>0/3</strong> on hardware. <code>YUBI-Real2Sim</code>, <code>Ninety-Six Percent Correct</code> and <code>Correlation Is Not Agreement</code> show how static image metrics, vision–language model (VLM) judges and aggregate correlations can mislead transfer decisions.</li>
+<li><strong>Even the Real2Sim half of the problem can fool us if we judge it by images or final states alone.</strong> Contact events divide a manipulation trajectory into a sequence of causes and effects. In reverse (<code>Real → Sim</code>), actuator lag, camera calibration errors, misplaced contacts and errors in dynamics can mask one another. Forward (<code>Sim → Real</code>), a powerful optimizer searching a single reconstruction can exploit those errors, finding brittle trajectories that score perfectly in simulation and fail on hardware.</li>
+<li><strong>I propose using the same physical residuals in the simulator for both directions.</strong> The aim is to work without motion capture, ground-truth 6D object poses, a stack of visual foundation models or an intractable search.
+<ol>
+<li><strong>In reverse (<code>Real → Sim</code>)</strong>, use the robot’s forward kinematics <code>FK(q)</code> as a <strong>proprioceptive caliper</strong>. Measure five observable residuals in causal order (execution <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\to</annotation></semantics></math> free-space collision <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\to</annotation></semantics></math> distance to the contact surface <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\to</annotation></semantics></math> joint constraints <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>→</mo></mrow><annotation encoding="application/x-tex">\to</annotation></semantics></math> post-contact dynamics). The first residual to exceed its tolerance gives a candidate cause without a separate diagnostic heuristic. Across scenes, these measurements yield an empirical residual envelope <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math> for each <code>(robot, scene builder)</code> pair.</li>
+<li><strong>Going forward (<code>Sim → Real</code>)</strong>, screen candidate trajectories for a new scene <strong>without probing it on hardware</strong>. Run a batch of calibrated perturbations weighted by <strong>camera visibility</strong> in one GPU simulator (target time <code>&lt; 1 s</code>). The same rollouts estimate the <strong>transfer margin</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> and <strong>factor sensitivities</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">S_k</annotation></semantics></math>. Screen out fragile trajectories, stop refining factors with zero sensitivity, and spend compute first on replanning around sensitive boundaries. If replanning fails, tell the agent which part and which physical property to refine.</li>
+</ol>
+</li>
+<li><strong>The limits matter.</strong> Historical calibration cannot anticipate a completely hidden mechanism such as a drawer latch. Tiny slips within the grasp can also go undetected without touch or motion capture. The goal is <strong>a minimal feedback loop</strong> in which a small amount of real interaction supports as much useful exploration in simulation as possible. I close with a diagnostic experiment designed to challenge the idea in a week.</li>
+</ul>
+</div>
+      </section>
+      <section id="paradox" tabindex="-1">
+        <div class="zh" lang="zh-Hans">
+<h2>1 · 悖论：为什么「建得越快、越像」，我们反而越不敢相信仿真？</h2>
+<p>一个在具身领域已经逐渐形成共识的逻辑起点是：<strong>物理世界不能回滚重来，因此具身智能需要把现实搬进仿真，构造一个可低成本分支试错的 Verifiable Sandbox，并通过 Real 与 Sim 的实时闭环持续对齐。</strong></p>
+<p>沿着这条主线走下去，人们很自然地会以为：既然 <code>Real → Sim</code> 有相机画面可以肉眼对照、看起来容易验证，那把大部分力气花在「让 Coding Agent 建出更逼真、更完整的数字孪生」上，Sim2Real 的问题就会水到渠成地缓解。</p>
+<p>但 2026 年下半年集中涌现的四组实证，直接打破了这个直觉：</p>
+<ol>
+<li><strong>建得越久、画质越好，物理可执行性却几乎不动。</strong>
+在我们对 <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2612.00957">RoboSimReady</a> 公开的 8,064 条 Coding Agent 建世界日志与论文数据的交叉统计中，出现了一个极其刺眼的剪刀差：把 Claude Opus 5.5 的重建时间预算放大 3 倍（15 分钟 → 45 分钟），视觉相似度 <code>SSIM</code> 确实从 <code>0.369</code> 涨到了 <code>0.384</code>，但机器人在这些房间里的任务成功率反而从 <code>29.5%</code> 微跌到 <code>29.2%</code>（GPT-6.1 Sol 同样从 <code>29.2%</code> 跌到 <code>28.3%</code>）。真正卡死机器人的根本不是渲染不够写实，而是最基础的物理可执行性——在该公开日志子集里，开抽屉/柜门 3,213 次只成功了 89 次（<strong>2.8%</strong>），拉不动的情况里 <strong>71%</strong> 是关节卡死；而在 DROID 真机轨迹回放中，整项通过率只有 <strong>1.8%–2.3%</strong>，即便终态看似蒙对了的回放里，也有 <strong>82%</strong> 根本没有抓在真实接触点上。</li>
+<li><strong>单点仿真拿满分，上真机照样归零。</strong>
+NVIDIA 在 2026 年 12 月发布的 <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2612.26114">Narcissus</a>（Table 4）里记录了一组非常诚实的对照：<code>RoboSimStudio</code> 与 <code>Real2Worlds2Real</code> 在各自仿真环境里都能拿到 <strong>35/35</strong> 满分，一上真实双臂却双双变成 <strong>0/3</strong>。无独有偶，在 <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/html/2606.27475v2">SCORE v2</a>（附录 A.2）的八任务均值里，FPO 相对原始 Base 策略在仿真里暴涨了 +60.0 个百分点（1.8% → 61.8%），上真机反而从 38.6% 跌到约 16.2%；Tutor Intelligence 在 <a target="_blank" rel="noopener noreferrer" href="https://research.tutorintelligence.com/ti0-1">TRACE</a> 里则展示了一个教科书级案例：人类示范一直规规矩矩捏乐高积木主体，仿真器把这些示范复现得毫无破绽，直到强化学习自己发明了「只捏乐高顶部凸点」的浅夹持——仿真里满分，真机一提就滑落。</li>
+<li><strong>常用的静态画质与黑盒相关指标全线失灵。</strong>
+<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/html/2610.17521v1">YUBI-Real2Sim</a> 在跨场景可靠性判断中发现，PSNR、SSIM、LPIPS 与 NVS-SQA 全部不如无脑恒猜「可靠」；<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2611.41627">Ninety-Six Percent Correct</a> 审计了 11 篇机器人评估论文里的 51 个相关系数，指出哪怕 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.995</mn></mrow><annotation encoding="application/x-tex">r = 0.995</annotation></semantics></math> 依然可能造成 14.4 个百分点的选优遗憾；<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2612.26425">Correlation Is Not Agreement</a> 在 419 次真实 Franka 试验中发现，哪怕排秩相关系数 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau = 1</annotation></semantics></math> 的世界模型，依然有 <strong>46%</strong> 的单次试验判决错误，在短暂接触相变上产生 55–90% 画面极干净的假失败，而 VLM 裁判在真成功样本上的置信度 <strong>AUROC 只有 0.37</strong>（不如抛硬币）。</li>
+<li><strong>物理误差互相掩盖，让 Agent 越修越偏。</strong>
+<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2612.10060">ActuatorTwin</a> 实测表明，机械臂仅 <strong>10.8 mm</strong> 的名义执行器跟踪滞后，就足以在视觉上彻底掩盖 <strong>10–20 mm</strong> 的相机外参标定错误；<a target="_blank" rel="noopener noreferrer" href="https://agentic-sim2real.github.io/">Agentic Diagnosis</a> 在跨引擎实验中更暴露出，Agent 哪怕把摩擦系数误判放大 3–4 倍，也能靠错误归因「修好」当前任务；而在代码级自动修复里，<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2612.23648">SCALPEL</a> 实测 Agent 面对整段程序改错时，<strong>73.3%</strong> 改错了函数位置、<strong>46.7%</strong> 弄坏了原本通过的用例，<strong>73.1%</strong> 的时间全耗在了低效验证上。</li>
+</ol>
+<p class="clarify">Narcissus 表 4 的两列采用不同计数单位。35/35 按仿真中放好的麻将牌计，0/3 按真机完成整局的次数计。</p>
+<blockquote class="insight">
+<p><strong>2026 年底的真实拐点</strong>：像 <code>InSpatio-R2S2R</code>、<code>Real2Worlds2Real</code>、<code>RoboSimStudio</code> 与 <code>Narcissus</code> 这批工作，其实已经把「物理与离线光追解耦」「Coding Agent 建场景手册」「手工硬件扰动压测」推进得相当充分——<strong>再去卷「又一个能从视频建仿真的建造器」或单纯喊「关掉渲染」，已经几乎没有研究空间</strong>。但上述四组证据共同指向了一个至今悬空的核心缺口：<strong>全行业都在拼命生产仿真世界，却还没有一把通用、可计算、能指导闭环修复的「双向物理校验标尺」。</strong></p>
+</blockquote>
+</div>
+        <div class="en" lang="en">
+<h2>1 · Why do faster, more realistic reconstructions still leave us unsure about simulation?</h2>
+<p>A premise that many researchers in embodied AI share is that <strong>we cannot rewind the physical world. We need a verifiable sandbox in which to branch off and try alternatives cheaply, with a real-time feedback loop to keep simulation aligned with reality.</strong></p>
+<p>From there, one might reason that <code>Real → Sim</code> is easy to check because we can compare the simulation with camera footage. If we focus on helping coding agents build more complete and realistic digital twins, perhaps Sim2Real transfer will take care of itself.</p>
+<p>Four sets of results from the second half of 2026 challenge that intuition.</p>
+<ol>
+<li><strong>Longer builds improve image quality with little change in what robots can do.</strong>
+We compared 8,064 public scene-building logs from <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2612.00957">RoboSimReady</a> with the results in the paper. Tripling the reconstruction budget for Claude Opus 5.5 from 15 to 45 minutes raised visual similarity (<code>SSIM</code>) from <code>0.369</code> to <code>0.384</code>, while task success slipped from <code>29.5%</code> to <code>29.2%</code>. GPT-6.1 Sol went from <code>29.2%</code> to <code>28.3%</code>. The logs point to a basic problem with physical execution. In the public subset, only 89 of 3,213 attempts to open drawers or cabinet doors succeeded (<strong>2.8%</strong>). Jammed joints accounted for <strong>71%</strong> of cases where the robot could not pull the part open. Only <strong>1.8%–2.3%</strong> of real DROID trajectories passed the full replay test. Even among replays that reached the right final state, <strong>82%</strong> missed the real point of contact.</li>
+<li><strong>A perfect score in one simulation can turn into zero on hardware.</strong>
+In Table 4 of <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2612.26114">Narcissus</a>, released by NVIDIA in December 2026, <code>RoboSimStudio</code> and <code>Real2Worlds2Real</code> each scored <strong>35/35</strong> in their own environments. Both scored <strong>0/3</strong> on the real dual-arm system. In Appendix A.2 of <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/html/2606.27475v2">SCORE v2</a>, FPO gained 60.0 percentage points over the base policy in simulation, averaged over eight tasks (1.8% → 61.8%). On hardware, success fell from 38.6% to about 16.2%. Tutor Intelligence’s <a target="_blank" rel="noopener noreferrer" href="https://research.tutorintelligence.com/ti0-1">TRACE</a> offers a revealing example. Human demonstrators consistently grasped a LEGO brick by its body, and the simulator reproduced those demonstrations faithfully. Reinforcement learning then found a shallow grasp that held only the studs on top. It scored perfectly in simulation. The real brick slipped as soon as the robot lifted it.</li>
+<li><strong>Static image metrics and aggregate correlations can lead us astray.</strong>
+When judging reliability across scenes, <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/html/2610.17521v1">YUBI-Real2Sim</a> found that PSNR, SSIM, LPIPS and NVS-SQA all did worse than always predicting “reliable.” <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2611.41627">Ninety-Six Percent Correct</a> audited 51 correlation coefficients from 11 robotics evaluation papers. Even <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.995</mn></mrow><annotation encoding="application/x-tex">r = 0.995</annotation></semantics></math> could leave a 14.4 percentage point gap between the selected policy and the best one. Across 419 real Franka trials, <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2612.26425">Correlation Is Not Agreement</a> found that a world model with perfect rank correlation (<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau = 1</annotation></semantics></math>) still misclassified <strong>46%</strong> of individual trials. Brief contact transitions produced visually convincing false failures at rates of 55–90%. The VLM judge’s confidence had an <strong>AUROC of just 0.37</strong> for identifying real successes, below chance.</li>
+<li><strong>One physical error can hide another and send an agent in the wrong direction.</strong>
+<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2612.10060">ActuatorTwin</a> measured a nominal actuator tracking lag of just <strong>10.8 mm</strong>, enough to visually mask a <strong>10–20 mm</strong> error in camera extrinsics. In cross-engine experiments, <a target="_blank" rel="noopener noreferrer" href="https://agentic-sim2real.github.io/">Agentic Diagnosis</a> showed that an agent could “fix” the task at hand while misidentifying the cause and misestimating friction by a factor of 3–4. In automated code repair, <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2612.23648">SCALPEL</a> found that agents working on entire programs targeted the wrong function in <strong>73.3%</strong> of cases, broke previously passing tests in <strong>46.7%</strong>, and spent <strong>73.1%</strong> of their time on inefficient verification.</li>
+</ol>
+<p class="clarify">The columns of Table 4 in Narcissus use different units. The simulation counts correctly placed tiles (35/35). The robot result counts completed full runs (0/3).</p>
+<blockquote class="insight">
+<p><strong>Where the field stands in late 2026.</strong> <code>InSpatio-R2S2R</code>, <code>Real2Worlds2Real</code>, <code>RoboSimStudio</code> and <code>Narcissus</code> have made substantial progress in separating physics from offline ray tracing, documenting how coding agents can build scenes and designing manual hardware stress tests. <strong>I see little room for another video-to-simulation builder or a proposal that stops at turning off rendering.</strong> The four sets of results point to a different gap. <strong>As we generate more simulated worlds, we still lack a general, computable way to check the physics in both directions and use those checks to guide repairs.</strong></p>
+</blockquote>
+</div>
+      </section>
+      <section id="diagnosis" tabindex="-1">
+        <div class="zh" lang="zh-Hans">
+<h2>2 · 第一性原理诊断：物理迁移取决于沿接触轨迹的「双向物理一致性」</h2>
+<p>把上面那些看似零散的失败案例剥开外壳，底层的物理原因其实非常朴素，不需要任何玄学包装：</p>
+<p><strong>现有 Real2Sim 流程把验证当成了「单个名义世界上的静态外观或终态评分」，但物理迁移的本质，是由沿着实际接触轨迹的「双向物理一致性」决定的。</strong></p>
+<p>正反两个方向，恰恰在<strong>接触相变（Contact Transition）</strong>这个同一个物理节点上各自失守：</p>
+<h3>反向（<code>Real → Sim</code>）为什么会撒谎：误差的因果耦合与相互掩盖</h3>
+<p>一条真实机械臂操控轨迹，本质上是一条严格按时间先后展开的物理因果链：</p>
+<p><span class="causal"><span>指令执行与跟踪</span><span>自由空间无碰通行</span><span>接触瞬间边界对齐</span><span>受约束运动副推进</span><span>接触后物体动力演化</span></span></p>
+<p>如果你跳过程序中间态，只拿最终一张渲染图算 SSIM，或者只看物体最终有没有落进目标框，就会必然触发<strong>误差混淆</strong>：</p>
+<ul>
+<li>执行器滞后没剥离，看起来就像是相机外参歪了；</li>
+<li>夹爪根本没抓在真实接触点上，靠碰撞体顺手把物体扒拉到终点，终态指标却给你打 100 分；</li>
+<li>抽屉其实是因为凸包膨胀在滑轨里卡死了，Agent 却以为是摩擦太大或者视觉定位不准，去疯狂调摩擦、重渲染贴图。</li>
+</ul>
+<p><strong>不把整段误差按物理因果顺序拆开，<code>Real → Sim</code> 回放就算「通过」了，也无法证明模型对齐；就算「失败」了，也给不出正确的修复方向。</strong></p>
+<h3>正向（<code>Sim → Real</code>）为什么会崩盘：单点孪生上的「边界裸奔」</h3>
+<p>退一步讲，哪怕一个重建场景把过去收集的真机轨迹完美回放出来了，只要它仍然以<strong>单个确定世界</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\hat{W}_0</annotation></semantics></math> 的形态交付给下游，就必然埋下一颗定时炸弹。</p>
+<p>任何从有限视角视频重建出的场景，无论上游模型多强，都不可避免地残留三类物理不确定度：</p>
+<ol>
+<li><strong>可观测面的残余标定与几何误差</strong>（毫米级的姿态、尺度、外参偏置）；</li>
+<li><strong>未观测背面与遮挡区的几何盲区</strong>（相机根本没拍到的把手背面、缝隙内壁、加强筋）；</li>
+<li><strong>纯视觉不可观测的隐含力学参数</strong>（摩擦系数、质量分布、关节阻尼与限位）。</li>
+</ol>
+<p>当下游轨迹求解器或 Agent 在这个单点世界 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\hat{W}_0</annotation></semantics></math> 里拼命寻找最优解时，它把这些残差全部当成了 <strong>0</strong>。<strong>优化器越强，它就越擅长贴着极窄净空、极浅接触（如捏乐高顶部凸点）和极限摩擦去榨取仿真成功率</strong>——过去回放旧轨迹时从未触碰过的物理边界，在新轨迹里突然成了决定成败的命门。</p>
+<figure class="flow"><div class="compare">
+        <div><h4>单点外观验证</h4><ol class="steps"><li>视频与观测</li><li>重建单一世界 W₀</li><li>全局渲染与外观自检</li><li>在 W₀ 上搜索最优轨迹</li><li>仿真通过，真机失败</li></ol>
+        <p>↺ 根因不明，回头重做渲染或调参。</p></div>
+        <div><h4>双向物理验证</h4><ol class="steps"><li>历史真机日志</li><li>沿因果顺序分解五项残差</li><li>校准实测残差包络</li><li>在新场景中并行微扰</li><li>高裕量放行，低裕量重规划或局部精修</li></ol>
+        <p>↺ 执行日志回流，更新残差包络。</p></div>
+        </div><figcaption>图 1　两种验证方式如何处理一次失败</figcaption></figure>
+</div>
+        <div class="en" lang="en">
+<h2>2 · Transfer depends on physical consistency along the contact trajectory</h2>
+<p>What do these apparently unrelated failures have in common?</p>
+<p><strong>Many Real2Sim pipelines judge a single nominal world by its appearance or its final state. Successful transfer depends on how well the physics matches in both directions along the trajectory the robot actually follows.</strong></p>
+<p>The same event exposes weaknesses in both directions. It is the <strong>transition into or out of contact</strong>.</p>
+<h3>How errors mask one another in reverse (<code>Real → Sim</code>)</h3>
+<p>A real manipulator’s trajectory follows a causal sequence in time.</p>
+<p><span class="causal"><span>Command tracking</span><span>Collision-free motion</span><span>Contact alignment</span><span>Constrained joint motion</span><span>Post-contact dynamics</span></span></p>
+<p>If we skip the intermediate states and compute SSIM on the final rendering or simply check whether the object ended up in the target region, we risk <strong>confounding several errors</strong>.</p>
+<ul>
+<li>Uncorrected actuator lag can look like a camera calibration error.</li>
+<li>A gripper can miss the actual contact point yet nudge the object to the goal with its collision geometry. The final-state metric awards full credit.</li>
+<li>An inflated convex hull can jam a drawer in its rails. An agent may blame friction or poor visual localization and keep changing friction coefficients or rerendering textures.</li>
+</ul>
+<p><strong>Without separating errors in causal order, a successful <code>Real → Sim</code> replay cannot establish alignment, and a failed replay cannot tell us what to fix.</strong></p>
+<h3>How optimization finds fragile boundaries in a single twin (<code>Sim → Real</code>)</h3>
+<p>Suppose a reconstructed scene can replay every real trajectory we recorded. Downstream planning still faces a problem if we provide that scene as <strong>one deterministic world</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\hat{W}_0</annotation></semantics></math>.</p>
+<p>However capable the reconstruction model is, video from a limited set of viewpoints leaves three kinds of physical uncertainty.</p>
+<ol>
+<li><strong>Residual calibration and geometry errors on visible surfaces</strong> include millimeter-scale errors in pose, scale and camera extrinsics.</li>
+<li><strong>Blind spots on the far side of objects and in occluded regions</strong> include the back of a handle, the inside walls of a gap and reinforcing ribs the camera never saw.</li>
+<li><strong>Mechanical properties that vision alone cannot reveal</strong> include friction, mass distribution, joint damping and travel limits.</li>
+</ol>
+<p>A trajectory optimizer or agent searching that one world <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\hat{W}_0</annotation></semantics></math> implicitly treats all these residuals as <strong>zero</strong>. <strong>The stronger the optimizer, the more effectively it can exploit tiny clearances, shallow contacts such as a grip on LEGO studs, and marginal friction to maximize simulated success.</strong> A physical boundary that no recorded trajectory ever touched can suddenly determine whether a new one succeeds.</p>
+<figure class="flow"><div class="compare">
+        <div><h4>Visual check in one world</h4><ol class="steps"><li>Video and observations</li><li>Reconstruct one world W₀</li><li>Check its rendered appearance</li><li>Find the best trajectory in W₀</li><li>Pass in simulation, fail in reality</li></ol>
+        <p>↺ The cause stays hidden. Render or tune again.</p></div>
+        <div><h4>Bidirectional physical checks</h4><ol class="steps"><li>Past robot logs</li><li>Trace five residuals in causal order</li><li>Calibrate the residual envelope</li><li>Perturb the new scene in parallel</li><li>High margin → proceed. Low margin → replan or refine.</li></ol>
+        <p>↺ New execution logs update the envelope.</p></div>
+        </div><figcaption>Fig. 1　How each validation loop responds to failure</figcaption></figure>
+</div>
+      </section>
+      <section id="mechanism" tabindex="-1">
+        <div class="zh" lang="zh-Hans">
+<h2>3 · 核心机制：同一组物理残差坐标上的「双向对偶闭环」</h2>
+<p>为了避免滑向两个坏极端——既不写成「拼装 6 个视觉大模型 + 跨引擎转换 + 硬编码规则」的工程补丁包，也不悬浮在「搜遍所有可能宇宙」的不可计算哲学里——我们把整套方法收敛到一条极简的工程与数学纪律上：</p>
+<blockquote class="insight">
+<p><strong>设计纪律</strong>：全程在<strong>单个 GPU 物理仿真器</strong>（MuJoCo / Isaac）内完成；<strong>不需要动捕（MoCap）</strong>、<strong>不需要真实物体的 6D 位姿真值</strong>、<strong>不需要对每个新场景做真机试探</strong>。</p>
+</blockquote>
+<p>整套框架的正反两个方向，共享完全同一组仿真器原生、直接可编程的 4 维局部物理残差坐标：</p>
+<p><span class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>δ</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>δ</mi><mtext>act</mtext></msub><mo separator="true">,</mo><msub><mi>δ</mi><mtext>geo</mtext></msub><mo separator="true">,</mo><msub><mi>δ</mi><mtext>kin</mtext></msub><mo separator="true">,</mo><msub><mi>δ</mi><mtext>dyn</mtext></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\delta=(\delta_{\text{act}},\delta_{\text{geo}},\delta_{\text{kin}},\delta_{\text{dyn}})</annotation></semantics></math><span class="legend"><span><i>δ<sub>act</sub></i>执行器延迟与刚度</span><span><i>δ<sub>geo</sub></i>局部几何、外参与碰撞面</span><span><i>δ<sub>kin</sub></i>铰接轴、行程与运动副</span><span><i>δ<sub>dyn</sub></i>摩擦、质量与接触刚度</span></span></span></p>
+</div>
+        <div class="en" lang="en">
+<h2>3 · One set of physical residuals for both directions</h2>
+<p>I want to avoid two extremes. At one end is a patchwork of six visual foundation models, conversions across physics engines and hard-coded rules. At the other is the impossible task of searching every conceivable world. We can keep the engineering and mathematics tractable with a simple constraint.</p>
+<blockquote class="insight">
+<p><strong>Design constraint.</strong> Do everything in <strong>one GPU physics simulator</strong> (MuJoCo or Isaac). Require <strong>no motion capture</strong>, <strong>no ground-truth 6D object poses</strong> and <strong>no hardware probes for each new scene</strong>.</p>
+</blockquote>
+<p>Both directions use the same four local physical residual coordinates, each of which we can manipulate directly in the simulator.</p>
+<p><span class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>δ</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>δ</mi><mtext>act</mtext></msub><mo separator="true">,</mo><msub><mi>δ</mi><mtext>geo</mtext></msub><mo separator="true">,</mo><msub><mi>δ</mi><mtext>kin</mtext></msub><mo separator="true">,</mo><msub><mi>δ</mi><mtext>dyn</mtext></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\delta=(\delta_{\text{act}},\delta_{\text{geo}},\delta_{\text{kin}},\delta_{\text{dyn}})</annotation></semantics></math><span class="legend"><span><i>δ<sub>act</sub></i>Actuator lag and stiffness</span><span><i>δ<sub>geo</sub></i>Geometry, extrinsics and contact surfaces</span><span><i>δ<sub>kin</sub></i>Joint axes, travel and constraints</span><span><i>δ<sub>dyn</sub></i>Friction, mass and contact stiffness</span></span></span></p>
+</div>
+      </section>
+      <section id="caliper" tabindex="-1">
+        <div class="zh" lang="zh-Hans">
+<h3>3.1 反向（<code>Real → Sim</code>）：把机器人本体当作「毫米级物理卡尺」</h3>
+<p>真实机器人跑完一条轨迹时，我们往往没有物体 6D 真值，所以社区才被迫退回到很不靠谱的图像 SSIM。但我们其实<strong>永远免费拥有一把精度在 1 mm 以内的三维测量仪器——机器人自己的关节编码器与夹爪开合状态</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msubsup><mi>q</mi><mi>t</mi><mtext>real</mtext></msubsup><mo separator="true">,</mo><msubsup><mi>w</mi><mi>t</mi><mtext>real</mtext></msubsup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(q_t^{\text{real}}, w_t^{\text{real}})</annotation></semantics></math>。通过已知的机械臂正运动学 <code>FK(q)</code>，真实世界里机械臂和指尖每一毫秒究竟经过了哪里、在哪里停住、沿着哪条圆弧拉动把手，都是毫米级确定的硬约束。</p>
+<p>把这条真实轨迹直接当作<strong>「本体物理卡尺（Proprioceptive Caliper）」</strong>插进待检仿真器 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>W</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\hat{W}</annotation></semantics></math>，<strong>严格按因果顺序</strong>逐级计算一个 5 维可观测残差向量：</p>
+<p><span class="equation"><span class="sum"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>R</mi><mo stretchy="false">(</mo><msup><mi>τ</mi><mtext>real</mtext></msup><mo separator="true">,</mo><mover accent="true"><mi>W</mi><mo>^</mo></mover><mo stretchy="false">)</mo><mo>=</mo></mrow><annotation encoding="application/x-tex">R(\tau^{\text{real}},\hat{W})=</annotation></semantics></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>r</mi><mtext>act</mtext></msub><mo separator="true">,</mo><msub><mi>r</mi><mtext>free-col</mtext></msub><mo separator="true">,</mo><msub><mi>r</mi><mtext>contact-geo</mtext></msub><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">\big(r_{\text{act}},r_{\text{free-col}},r_{\text{contact-geo}},</annotation></semantics></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>r</mi><mtext>kin-jam</mtext></msub><mo separator="true">,</mo><msub><mi>r</mi><mtext>dyn</mtext></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">r_{\text{kin-jam}},r_{\text{dyn}}\big)</annotation></semantics></math></span></span></p>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align:center">因果顺序</th>
+<th scope="col" style="text-align:left">具体计算方式（单仿真器原生查询）</th>
+<th scope="col" style="text-align:left">无需人工猜测，直接锁定的根因</th>
+<th scope="col" style="text-align:left">依赖的真机信号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="因果顺序" scope="row" style="text-align:center"><strong>1. 执行残差</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>act</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{act}}</annotation></semantics></math></th>
+<td data-label="具体计算方式（单仿真器原生查询）" style="text-align:left">自由空间段：喂入真实控制指令 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>u</mi><mi>t</mi><mtext>real</mtext></msubsup></mrow><annotation encoding="application/x-tex">u_t^{\text{real}}</annotation></semantics></math>，测量仿真与真实关节轨迹偏差 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∥</mi><mover accent="true"><mi>q</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><msup><mi>q</mi><mtext>real</mtext></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mi mathvariant="normal">∥</mi></mrow><annotation encoding="application/x-tex">\|\hat{q}(t) - q^{\text{real}}(t)\|</annotation></semantics></math></td>
+<td data-label="无需人工猜测，直接锁定的根因" style="text-align:left">剥离执行器滞后、重力下垂与控制器刚度偏差（<strong>按机器人本体标定一次即可跨场景复用</strong>）</td>
+<td data-label="依赖的真机信号" style="text-align:left"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msubsup><mi>u</mi><mi>t</mi><mtext>real</mtext></msubsup><mo separator="true">,</mo><msubsup><mi>q</mi><mi>t</mi><mtext>real</mtext></msubsup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(u_t^{\text{real}}, q_t^{\text{real}})</annotation></semantics></math></td>
+</tr>
+<tr>
+<th data-label="因果顺序" scope="row" style="text-align:center"><strong>2. 空域碰撞残差</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>free-col</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{free-col}}</annotation></semantics></math></th>
+<td data-label="具体计算方式（单仿真器原生查询）" style="text-align:left">沿真实自由运动关节路径 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>q</mi><mtext>real</mtext></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q^{\text{real}}(t)</annotation></semantics></math> 扫掠机械臂几何，查询 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>W</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\hat{W}</annotation></semantics></math> 中是否产生<strong>不该有的穿透或碰撞冲量</strong></td>
+<td data-label="无需人工猜测，直接锁定的根因" style="text-align:left">精准抓出凸包膨胀、悬浮几何噪点、明显外参/桌面高度漂移</td>
+<td data-label="依赖的真机信号" style="text-align:left">仅 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>q</mi><mi>t</mi><mtext>real</mtext></msubsup></mrow><annotation encoding="application/x-tex">q_t^{\text{real}}</annotation></semantics></math></td>
+</tr>
+<tr>
+<th data-label="因果顺序" scope="row" style="text-align:center"><strong>3. 接触边界残差</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>contact-geo</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{contact-geo}}</annotation></semantics></math></th>
+<td data-label="具体计算方式（单仿真器原生查询）" style="text-align:left">在真实接触/抓取时刻 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">t_c</annotation></semantics></math>（由夹爪闭合停滞或关节跟踪误差阶跃锁定），计算真实指尖位姿与 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>W</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\hat{W}</annotation></semantics></math> 目标表面之间的<strong>有符号距离（空隙或深穿透）</strong></td>
+<td data-label="无需人工猜测，直接锁定的根因" style="text-align:left">精准抓出「82% 没抓在真实接触点」的假回放、物体尺度/位姿偏置与把手漏建</td>
+<td data-label="依赖的真机信号" style="text-align:left"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msubsup><mi>q</mi><mi>t</mi><mtext>real</mtext></msubsup><mo separator="true">,</mo><msubsup><mi>w</mi><mi>t</mi><mtext>real</mtext></msubsup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(q_t^{\text{real}}, w_t^{\text{real}})</annotation></semantics></math></td>
+</tr>
+<tr>
+<th data-label="因果顺序" scope="row" style="text-align:center"><strong>4. 运动副约束残差</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>kin-jam</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{kin-jam}}</annotation></semantics></math></th>
+<td data-label="具体计算方式（单仿真器原生查询）" style="text-align:left">对抽屉、柜门等受约束拖动段 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><msub><mi>t</mi><mi>c</mi></msub><mo separator="true">,</mo><msub><mi>t</mi><mi>e</mi></msub><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[t_c, t_e]</annotation></semantics></math>，比对真实末端 3D 轨迹（直线/圆弧）与 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>W</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\hat{W}</annotation></semantics></math> 铰接关节运动流形的贴合度及是否卡滞</td>
+<td data-label="无需人工猜测，直接锁定的根因" style="text-align:left">精准抓出「71% 关节卡死」、铰链方向反装、抽屉行程限位错误</td>
+<td data-label="依赖的真机信号" style="text-align:left">仅 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>q</mi><mi>t</mi><mtext>real</mtext></msubsup></mrow><annotation encoding="application/x-tex">q_t^{\text{real}}</annotation></semantics></math></td>
+</tr>
+<tr>
+<th data-label="因果顺序" scope="row" style="text-align:center"><strong>5. 接触后动态残差</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>dyn</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{dyn}}</annotation></semantics></math></th>
+<td data-label="具体计算方式（单仿真器原生查询）" style="text-align:left">仅在前 4 项均过关后启用：在接触局部 ROI 内对比仿真与真实的前景物体运动响应（如局部深度/掩码位移或夹爪滑脱）</td>
+<td data-label="无需人工猜测，直接锁定的根因" style="text-align:left">在剥离全部几何与执行误差后，干净隔离出摩擦、质量与接触刚度偏差</td>
+<td data-label="依赖的真机信号" style="text-align:left">局部 RGB-D / RGB + <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mi>t</mi><mtext>real</mtext></msubsup></mrow><annotation encoding="application/x-tex">w_t^{\text{real}}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p><strong>反向模块同时完成两件极具价值的事</strong>：</p>
+<ol>
+<li><strong>零启发式因果归因</strong>：按因果序扫描 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math>，<strong>第一个超过物理容差的残差项就是该场景真正坏掉的根因</strong>。前一项没修好，绝不拿后一项错误归因，从根源上切断「拿调摩擦掩盖外参错误」的死循环。</li>
+<li><strong>跨场景沉淀实测残差包络 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math></strong>：同一个 <code>(机器人本体 + 同一套 Real2Sim 建造管线)</code> 在历史若干条真实执行日志上量出来的残差分布，不再随手丢掉，而是统计成该建造管线的<strong>经验误差画像</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math>（例如：这套建造器在可见表面的几何残差水平 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext>obs</mtext></msub></mrow><annotation encoding="application/x-tex">\sigma_{\text{obs}}</annotation></semantics></math>、背面遮挡区残差水平 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext>occ</mtext></msub></mrow><annotation encoding="application/x-tex">\sigma_{\text{occ}}</annotation></semantics></math>、典型关节与摩擦不确定范围）——直接喂给下面的正向模块。</li>
+</ol>
+</div>
+        <div class="en" lang="en">
+<h3>3.1 In reverse (<code>Real → Sim</code>), use the robot itself as a millimeter-scale caliper</h3>
+<p>After a robot executes a trajectory, we rarely have ground-truth 6D object poses. That helps explain why so many evaluations fall back on image SSIM. Yet <strong>the robot’s own joint encoders and gripper opening</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msubsup><mi>q</mi><mi>t</mi><mtext>real</mtext></msubsup><mo separator="true">,</mo><msubsup><mi>w</mi><mi>t</mi><mtext>real</mtext></msubsup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(q_t^{\text{real}}, w_t^{\text{real}})</annotation></semantics></math> can give us a 3D measuring instrument accurate to within 1 mm. With known forward kinematics <code>FK(q)</code>, we can constrain where the arm and fingertips moved from one millisecond to the next, where they stopped and what arc they traced as they pulled a handle.</p>
+<p>Use the recorded trajectory as a <strong>proprioceptive caliper</strong> in the simulator <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>W</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\hat{W}</annotation></semantics></math>. Compute five observable residuals, <strong>one at a time in causal order</strong>.</p>
+<p><span class="equation"><span class="sum"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>R</mi><mo stretchy="false">(</mo><msup><mi>τ</mi><mtext>real</mtext></msup><mo separator="true">,</mo><mover accent="true"><mi>W</mi><mo>^</mo></mover><mo stretchy="false">)</mo><mo>=</mo></mrow><annotation encoding="application/x-tex">R(\tau^{\text{real}},\hat{W})=</annotation></semantics></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>r</mi><mtext>act</mtext></msub><mo separator="true">,</mo><msub><mi>r</mi><mtext>free-col</mtext></msub><mo separator="true">,</mo><msub><mi>r</mi><mtext>contact-geo</mtext></msub><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">\big(r_{\text{act}},r_{\text{free-col}},r_{\text{contact-geo}},</annotation></semantics></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>r</mi><mtext>kin-jam</mtext></msub><mo separator="true">,</mo><msub><mi>r</mi><mtext>dyn</mtext></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">r_{\text{kin-jam}},r_{\text{dyn}}\big)</annotation></semantics></math></span></span></p>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align:center">Causal order</th>
+<th scope="col" style="text-align:left">What to measure in the simulator</th>
+<th scope="col" style="text-align:left">Likely source of error</th>
+<th scope="col" style="text-align:left">Required robot signals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Causal order" scope="row" style="text-align:center"><strong>1. Execution</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>act</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{act}}</annotation></semantics></math></th>
+<td data-label="What to measure in the simulator" style="text-align:left">During free motion, replay the real commands <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>u</mi><mi>t</mi><mtext>real</mtext></msubsup></mrow><annotation encoding="application/x-tex">u_t^{\text{real}}</annotation></semantics></math> and measure the joint trajectory error <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∥</mi><mover accent="true"><mi>q</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><msup><mi>q</mi><mtext>real</mtext></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mi mathvariant="normal">∥</mi></mrow><annotation encoding="application/x-tex">\|\hat{q}(t) - q^{\text{real}}(t)\|</annotation></semantics></math>.</td>
+<td data-label="Likely source of error" style="text-align:left">Isolate actuator lag, gravitational sag and controller stiffness errors. <strong>Calibrate once per robot and reuse across scenes.</strong></td>
+<td data-label="Required robot signals" style="text-align:left"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msubsup><mi>u</mi><mi>t</mi><mtext>real</mtext></msubsup><mo separator="true">,</mo><msubsup><mi>q</mi><mi>t</mi><mtext>real</mtext></msubsup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(u_t^{\text{real}}, q_t^{\text{real}})</annotation></semantics></math></td>
+</tr>
+<tr>
+<th data-label="Causal order" scope="row" style="text-align:center"><strong>2. Free-space collision</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>free-col</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{free-col}}</annotation></semantics></math></th>
+<td data-label="What to measure in the simulator" style="text-align:left">Sweep the arm geometry along the real free-motion path <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>q</mi><mtext>real</mtext></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q^{\text{real}}(t)</annotation></semantics></math> and query <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>W</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\hat{W}</annotation></semantics></math> for <strong>unexpected penetration or collision impulses</strong>.</td>
+<td data-label="Likely source of error" style="text-align:left">Inflated convex hulls, floating geometry, large errors in camera extrinsics or table height.</td>
+<td data-label="Required robot signals" style="text-align:left">Only <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>q</mi><mi>t</mi><mtext>real</mtext></msubsup></mrow><annotation encoding="application/x-tex">q_t^{\text{real}}</annotation></semantics></math></td>
+</tr>
+<tr>
+<th data-label="Causal order" scope="row" style="text-align:center"><strong>3. Contact boundary</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>contact-geo</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{contact-geo}}</annotation></semantics></math></th>
+<td data-label="What to measure in the simulator" style="text-align:left">Infer the real contact or grasp time <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">t_c</annotation></semantics></math> from a stalled gripper or a jump in joint tracking error. Measure the <strong>signed distance</strong> from the real fingertips to the target surface in <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>W</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\hat{W}</annotation></semantics></math>, revealing a gap or deep penetration.</td>
+<td data-label="Likely source of error" style="text-align:left">Replays that miss the true contact point (the 82% above), errors in object scale or pose, missing handles.</td>
+<td data-label="Required robot signals" style="text-align:left"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msubsup><mi>q</mi><mi>t</mi><mtext>real</mtext></msubsup><mo separator="true">,</mo><msubsup><mi>w</mi><mi>t</mi><mtext>real</mtext></msubsup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(q_t^{\text{real}}, w_t^{\text{real}})</annotation></semantics></math></td>
+</tr>
+<tr>
+<th data-label="Causal order" scope="row" style="text-align:center"><strong>4. Joint constraints</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>kin-jam</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{kin-jam}}</annotation></semantics></math></th>
+<td data-label="What to measure in the simulator" style="text-align:left">During a constrained pull <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><msub><mi>t</mi><mi>c</mi></msub><mo separator="true">,</mo><msub><mi>t</mi><mi>e</mi></msub><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[t_c, t_e]</annotation></semantics></math> on a drawer or door, check how closely the actual 3D end-effector path (line or arc) follows the joint’s allowed motion in <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>W</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">\hat{W}</annotation></semantics></math> and whether it jams.</td>
+<td data-label="Likely source of error" style="text-align:left">Joint jams (the 71% above), reversed hinges and incorrect limits on drawer travel.</td>
+<td data-label="Required robot signals" style="text-align:left">Only <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>q</mi><mi>t</mi><mtext>real</mtext></msubsup></mrow><annotation encoding="application/x-tex">q_t^{\text{real}}</annotation></semantics></math></td>
+</tr>
+<tr>
+<th data-label="Causal order" scope="row" style="text-align:center"><strong>5. Post-contact dynamics</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>dyn</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{dyn}}</annotation></semantics></math></th>
+<td data-label="What to measure in the simulator" style="text-align:left">Only after the first four checks pass, compare foreground object motion near the contact in simulation and reality. Look at changes in local depth, mask displacement or slip in the gripper.</td>
+<td data-label="Likely source of error" style="text-align:left">After accounting for geometry and execution errors, isolate discrepancies in friction, mass and contact stiffness.</td>
+<td data-label="Required robot signals" style="text-align:left">Local RGB-D or RGB + <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mi>t</mi><mtext>real</mtext></msubsup></mrow><annotation encoding="application/x-tex">w_t^{\text{real}}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The reverse pass serves two purposes.</strong></p>
+<ol>
+<li><strong>Causal attribution without a separate heuristic.</strong> Scan <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math> in causal order. <strong>Treat the first residual to exceed its physical tolerance as the first cause to investigate.</strong> Resolve that discrepancy before attributing any downstream error. This prevents a repair loop from adjusting friction to compensate for a camera calibration error.</li>
+<li><strong>An empirical residual envelope <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math> across scenes.</strong> For a given <code>(robot, Real2Sim pipeline)</code> pair, pool residuals measured in past hardware logs to estimate the pipeline’s <strong>empirical error profile</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math>. This includes typical geometry errors on visible surfaces <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext>obs</mtext></msub></mrow><annotation encoding="application/x-tex">\sigma_{\text{obs}}</annotation></semantics></math> and occluded surfaces <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext>occ</mtext></msub></mrow><annotation encoding="application/x-tex">\sigma_{\text{occ}}</annotation></semantics></math>, along with uncertainty ranges for joints and friction. This profile feeds directly into the forward pass.</li>
+</ol>
+</div>
+      </section>
+      <section id="margin" tabindex="-1">
+        <div class="zh" lang="zh-Hans">
+<h3>3.2 正向（<code>Sim → Real</code>）：新场景零真机试探的校准裕量验证与敏感度定向精修</h3>
+<p>如果每个新重建的场景都要先上真机戳一遍，整个体系就会立刻撞上具身最致命的 <strong>Scaling 墙</strong>。双向对偶最关键的价值在于：<strong>反向积累的残差包络 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math>，让正向验证可以在任意全新场景 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mtext>new</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{W}_{\text{new}}</annotation></semantics></math> 上，以零真机成本在 1 秒内完成。</strong></p>
+<p>给定新重建的场景 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mtext>new</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{W}_{\text{new}}</annotation></semantics></math> 与轨迹求解器算出的候选轨迹 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mtext>sim</mtext></msup></mrow><annotation encoding="application/x-tex">\tau^{\text{sim}}</annotation></semantics></math>：</p>
+<ol>
+<li><strong>可见性加权的校准微扰池（单 GPU 仿真器 <code>&lt; 1 s</code>）</strong>：
+只针对 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mtext>sim</mtext></msup></mrow><annotation encoding="application/x-tex">\tau^{\text{sim}}</annotation></semantics></math> 实际会接触或近距离经过的<strong>局部物体与运动副</strong>，按 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math> 在单个 GPU 仿真器（MuJoCo MJX / Isaac）里并行展开 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math>（如 64–256）个微扰实例。这里加入一个极轻量、但物理上极其关键的构造——<strong>视角可见性加权</strong>：利用重建相机位姿做一次射线可见性查询，相机直接拍到的表面只施加紧包络 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext>obs</mtext></msub></mrow><annotation encoding="application/x-tex">\sigma_{\text{obs}}</annotation></semantics></math>，相机从未拍到的背面/内唇遮挡面自动放宽到 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext>occ</mtext></msub></mrow><annotation encoding="application/x-tex">\sigma_{\text{occ}}</annotation></semantics></math>；对存在拓扑歧义的铰接件（如未知左右铰链/抽拉方向），则显式并入 2–4 个离散运动副候选。</li>
+<li><strong>一次并行 Rollout，同时读出两个确定物理量</strong>：
+<ul>
+<li><strong>迁移裕量（Transfer Margin）</strong>：
+<span class="equation"><span class="sum"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><msup><mi>τ</mi><mtext>sim</mtext></msup><mo>∣</mo><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mtext>new</mtext></msub><mo separator="true">,</mo><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(\tau^{\text{sim}}\mid\hat W_{\text{new}},\hat\Sigma_{\text{res}})</annotation></semantics></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>I</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">=\frac{1}{N}\sum_{i=1}^N I_i</annotation></semantics></math></span><span class="definition">若轨迹 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mtext>sim</mtext></msup></mrow><annotation encoding="application/x-tex">\tau^{\text{sim}}</annotation></semantics></math> 在第 i 个残差相容实例上成功，且冲量未超限，则 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">I_i=1</annotation></semantics></math>，否则 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">I_i=0</annotation></semantics></math>。</span></span>
+它直接度量这条轨迹在「当前建造器已知的物理不确定度」下有多抗打。像「只捏乐高顶部凸点」或「贴着 1 mm 盲区缝隙穿行」的轨迹，名义仿真 100% 成功，一进校准微扰池 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> 就会瞬间塌方，上真机之前就被精准拦截。</li>
+<li><strong>因子敏感度归因（Factor Sensitivity）</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>k</mi></msub><mo stretchy="false">(</mo><msup><mi>τ</mi><mtext>sim</mtext></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">S_k(\tau^{\text{sim}})</annotation></semantics></math>：
+通过简单的逐因子方差分解 / 留一消融，直接算出到底是谁把迁移裕量拉低了——是 <code>对象 A 的背面碰撞体</code>、是 <code>抽屉滑轨偏角</code>、还是 <code>抓取面摩擦</code>？</li>
+</ul>
+</li>
+<li><strong>三条完全自然的下游决策（验证、精修与停机合而为一）</strong>：
+<ul>
+<li><strong>外观渲染自动归零与量化停机</strong>：对于轨迹求解器，纹理、贴图与光照扰动的敏感度恒为 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>appearance</mtext></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_{\text{appearance}} = 0</annotation></semantics></math>，Agent 从数学上就不会把 Token 烧在无关渲染上；一旦 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>≥</mo><mn>1</mn><mo>−</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">M \ge 1 - \epsilon</annotation></semantics></math>（继续精修不再改变轨迹可行性），流程自动停机。</li>
+<li><strong>算力优先于真机（轨迹侧退让）</strong>：如果 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> 偏低是因为候选轨迹贴着高不确定遮挡区走，<strong>先不动场景、不拍新图、不上真机</strong>——直接让轨迹求解器在微扰池里重新求解一条留足净空或利用顺应自对中的高裕量轨迹。这相当于<strong>用廉价仿真算力，直接消解原本需要靠真机交互才能消除的物理不确定性</strong>。</li>
+<li><strong>精准定向精修（场景侧修补）</strong>：只有当重规划依然无法把 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> 拉过阈值时，系统才把精确到「具体物体 + 具体物理维度」的敏感度报告吐给 Coding Agent（定向局部重修碰撞体/关节）、极稀疏视角补拍，或在最后关头触发一次高信息量真机执行——执行后的本体日志随即回流模块 3.1，同步完成故障修复与 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math> 进化。</li>
+</ul>
+</li>
+</ol>
+<figure class="flow"><div class="pipeline"><ol class="steps"><li><b>历史真机日志</b><span>控制指令、关节、夹爪与局部图像</span></li><li><b>反向诊断</b><span>逐级检查五项残差，定位首个超阈值项，更新残差包络</span></li><li><b>正向预检</b><span>新场景与候选轨迹进入可见性加权微扰池，目标为 64–256 路并行、耗时低于 1 秒</span></li><li><b>评估候选轨迹</b><span>计算迁移裕量 M 与因子敏感度 Sₖ</span></li></ol><div class="branches"><div><small>M ≥ 1 − ε</small><b>停止精修</b><span>执行后将新日志送回反向诊断</span></div><div><small>M 低，边界可绕开</small><b>重规划轨迹</b><span>寻找留有净空的轨迹，再做预检</span></div><div><small>M 低，边界不可绕开</small><b>定向修补</b><span>按 Sₖ 精修碰撞体或关节，补拍后再验证</span></div></div></div><figcaption>图 2　从真机日志到轨迹决策，再把结果送回验证闭环</figcaption></figure>
+</div>
+        <div class="en" lang="en">
+<h3>3.2 Going forward (<code>Sim → Real</code>), estimate a transfer margin and refine a new scene without hardware probes</h3>
+<p>If we have to probe every reconstructed scene on hardware first, we quickly hit a <strong>limit on scale</strong>. The key idea is to <strong>reuse the residual envelope <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math> from the reverse pass to screen a new scene <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mtext>new</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{W}_{\text{new}}</annotation></semantics></math> without touching the real setup, with a target runtime under one second.</strong></p>
+<p>Start with a newly reconstructed scene <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mtext>new</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{W}_{\text{new}}</annotation></semantics></math> and a candidate trajectory <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mtext>sim</mtext></msup></mrow><annotation encoding="application/x-tex">\tau^{\text{sim}}</annotation></semantics></math> from the planner.</p>
+<ol>
+<li><strong>Generate a batch of calibrated perturbations weighted by visibility (single GPU simulator, target <code>&lt; 1 s</code>).</strong>
+Perturb only <strong>objects and joints that the trajectory <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mtext>sim</mtext></msup></mrow><annotation encoding="application/x-tex">\tau^{\text{sim}}</annotation></semantics></math> touches or passes close to</strong>. Use <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math> to sample <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math> instances (say, 64–256) and run them in parallel in one GPU simulator (MuJoCo MJX or Isaac). A simple geometric check gives us <strong>visibility weights</strong>. Cast rays from the reconstruction cameras. Use a tight envelope <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext>obs</mtext></msub></mrow><annotation encoding="application/x-tex">\sigma_{\text{obs}}</annotation></semantics></math> for surfaces we saw directly and a wider one <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mtext>occ</mtext></msub></mrow><annotation encoding="application/x-tex">\sigma_{\text{occ}}</annotation></semantics></math> for unseen back faces and occluded inner lips. When the articulation is ambiguous, such as the side of a hinge or the direction a drawer opens, include two to four discrete joint hypotheses.</li>
+<li><strong>Read two physical quantities from the same batch of rollouts.</strong>
+<ul>
+<li><strong>Transfer margin</strong>
+<span class="equation"><span class="sum"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><msup><mi>τ</mi><mtext>sim</mtext></msup><mo>∣</mo><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mtext>new</mtext></msub><mo separator="true">,</mo><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(\tau^{\text{sim}}\mid\hat W_{\text{new}},\hat\Sigma_{\text{res}})</annotation></semantics></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>I</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">=\frac{1}{N}\sum_{i=1}^N I_i</annotation></semantics></math></span><span class="definition">Set <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">I_i=1</annotation></semantics></math> if <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mtext>sim</mtext></msup></mrow><annotation encoding="application/x-tex">\tau^{\text{sim}}</annotation></semantics></math> succeeds in compatible instance i without exceeding impulse limits. Otherwise, <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">I_i=0</annotation></semantics></math>.</span></span>
+This measures how well the trajectory tolerates the builder’s known physical uncertainty. A trajectory that grips only the studs of a LEGO brick or threads a 1 mm gap in an unseen area may succeed 100% of the time in the nominal simulation. If <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> collapses under the calibrated perturbations, we can flag the trajectory before a hardware run.</li>
+<li><strong>Factor sensitivity</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>k</mi></msub><mo stretchy="false">(</mo><msup><mi>τ</mi><mtext>sim</mtext></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">S_k(\tau^{\text{sim}})</annotation></semantics></math>
+A variance decomposition by factor or a leave-one-out ablation can tell us what brought down the margin. Was it the <code>collision geometry behind object A</code>, the <code>angle of a drawer rail</code> or <code>friction at the grasp surface</code>?</li>
+</ul>
+</li>
+<li><strong>Use the results to decide whether to stop, replan or refine.</strong>
+<ul>
+<li><strong>Stop refining factors that have no effect.</strong> For a trajectory solver that uses only physics, perturbing textures, materials and lighting gives <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>appearance</mtext></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_{\text{appearance}} = 0</annotation></semantics></math>. The agent can skip spending tokens on rendering. Stop once <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>≥</mo><mn>1</mn><mo>−</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">M \ge 1 - \epsilon</annotation></semantics></math> and further refinement no longer changes the feasibility decision.</li>
+<li><strong>Try replanning before another hardware test.</strong> If <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> is low because a path hugs an uncertain, occluded surface, <strong>leave the scene alone and collect no new images or hardware data</strong>. Replan over the same perturbations, allowing more clearance or exploiting compliance to let the grasp align itself. <strong>A little extra simulation can make a trajectory robust to uncertainty that would otherwise take a physical experiment to resolve.</strong></li>
+<li><strong>Refine the scene selectively.</strong> Only when replanning fails to bring <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> above the threshold do we need a report identifying the specific object and physical factor responsible. A coding agent can repair the local collision shape or joint, we can capture a few extra views, or as a last resort we can run one particularly informative hardware trial. Feed the robot logs back into Section 3.1 to repair the fault and update <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math>.</li>
+</ul>
+</li>
+</ol>
+<figure class="flow"><div class="pipeline"><ol class="steps"><li><b>Robot logs</b><span>Commands, joints, gripper and local images</span></li><li><b>Diagnose</b><span>Check five residuals, locate the first threshold crossing and update the envelope.</span></li><li><b>Test a new trajectory</b><span>Perturb the new scene by visibility. Target 64–256 parallel trials in under a second.</span></li><li><b>Score the trajectory</b><span>Estimate transfer margin M and factor sensitivities Sₖ.</span></li></ol><div class="branches"><div><small>M ≥ 1 − ε</small><b>Stop refining</b><span>Feed execution logs back into diagnosis.</span></div><div><small>Low M, avoidable risk</small><b>Replan</b><span>Find a route with more clearance. Test again.</span></div><div><small>Low M, unavoidable risk</small><b>Refine locally</b><span>Use Sₖ to repair a collider or joint, or collect another view. Retest.</span></div></div></div><figcaption>Fig. 2　From real logs to trajectory decisions and back</figcaption></figure>
+</div>
+      </section>
+      <section id="example" tabindex="-1">
+        <div class="zh" lang="zh-Hans">
+<h3>3.3 端到端走一遍具体案例</h3>
+<p class="clarify">以下数值用于演示诊断与决策过程，实际效果仍需实验验证。</p>
+<p>看一个贴近实验室现实的场景：<strong>双臂松灵 PiPER 或单臂 Franka 打开一个新桌面柜的抽屉并取出里面的周转盒</strong>（正好对应 <code>RoboSimReady</code> 失败率最高的铰接 + 接触场景）。</p>
+<ol>
+<li><strong>初始状态</strong>：Coding Agent 根据几张手机照片建出初始 MuJoCo 场景 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\hat{W}_0</annotation></semantics></math>；轨迹求解器算出开抽屉取盒轨迹 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\tau_0</annotation></semantics></math>；系统调用该机械臂与建造器此前沉淀的残差包络 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math>（例如：可见表面 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>5</mn><mtext> mm</mtext></mrow><annotation encoding="application/x-tex">\pm 5\text{ mm}</annotation></semantics></math>，背面遮挡面 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>15</mn><mtext> mm</mtext></mrow><annotation encoding="application/x-tex">\pm 15\text{ mm}</annotation></semantics></math>，摩擦 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\pm 0.25</annotation></semantics></math>）。</li>
+<li><strong>正向预检（&lt; 1 秒，零真机）</strong>：
+<ul>
+<li><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\tau_0</annotation></semantics></math> 在名义场景 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\hat{W}_0</annotation></semantics></math> 上跑出 <strong>100% 成功</strong>；</li>
+<li>放进 128 并行校准微扰池后，<strong>迁移裕量 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><msub><mi>τ</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(\tau_0)</annotation></semantics></math> 跌到 <code>0.28</code></strong>；</li>
+<li>因子敏感度直接给出定量拆解：<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>appearance</mtext></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_{\text{appearance}} = 0</annotation></semantics></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>dyn</mtext></msub><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">S_{\text{dyn}} = 0.04</annotation></semantics></math>，<strong><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>geo</mtext></msub><mo stretchy="false">(</mo><mtext>把手内侧遮挡面</mtext><mo stretchy="false">)</mo><mo>=</mo><mn>0.61</mn></mrow><annotation encoding="application/x-tex">S_{\text{geo}}(\text{把手内侧遮挡面}) = 0.61</annotation></semantics></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>kin</mtext></msub><mo stretchy="false">(</mo><mtext>抽屉滑轨偏角</mtext><mo stretchy="false">)</mo><mo>=</mo><mn>0.35</mn></mrow><annotation encoding="application/x-tex">S_{\text{kin}}(\text{抽屉滑轨偏角}) = 0.35</annotation></semantics></math></strong>。</li>
+</ul>
+</li>
+<li><strong>自动决策与停机</strong>：
+<ul>
+<li>Agent 完全跳过桌面贴图、柜体材质和周围无关杂物，只针对高敏感局部做两步处理：(a) 局部重修把手内侧凸包分解（释放假阻塞）；(b) 重规划一条带轻微顺应退让角的抓取拉出轨迹 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\tau_1</annotation></semantics></math>。</li>
+<li>再次并行复验：<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><msub><mi>τ</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(\tau_1)</annotation></semantics></math> 升至 <strong><code>0.94</code> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>  </mtext><mo>⟹</mo><mtext>  </mtext></mrow><annotation encoding="application/x-tex">\implies</annotation></semantics></math> 满足停机阈值，直接上真机</strong>。</li>
+</ul>
+</li>
+<li><strong>若真机仍然意外遇阻（反向秒级归因）</strong>：
+<ul>
+<li>将这次失败的真实关节日志 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>q</mi><mtext>real</mtext></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q^{\text{real}}(t)</annotation></semantics></math> 送入反向本体卡尺：</li>
+<li>测得 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>act</mtext></msub><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_{\text{act}} \approx 0</annotation></semantics></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>free-col</mtext></msub><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_{\text{free-col}} \approx 0</annotation></semantics></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>contact-geo</mtext></msub><mo>=</mo><mn>1.2</mn><mtext> mm</mtext></mrow><annotation encoding="application/x-tex">r_{\text{contact-geo}} = 1.2\text{ mm}</annotation></semantics></math>（准确抓住把手），但在拉出 4 cm 处 <strong><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>kin-jam</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{kin-jam}}</annotation></semantics></math> 突然阶跃</strong>——真实抽屉自带限位卡扣，最大行程只有 12 cm，而仿真重建成了 30 cm 无阻尼滑轨。</li>
+<li>系统精准更新该抽屉行程与阻尼上限，同时将此类铰接行程误差计入 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math>，下一轮直接规避同类盲区。</li>
+</ul>
+</li>
+</ol>
+<p>整个闭环没有一个悬浮的抽象符号，也不依赖任何脆弱的外挂大模型裁判——<strong>每一步都是仿真器里直接可算的物理量。</strong></p>
+</div>
+        <div class="en" lang="en">
+<h3>3.3 A worked example from start to finish</h3>
+<p class="clarify">The numbers in this worked example illustrate the proposed decision process. Experimental validation is still needed.</p>
+<p>Consider a task we might set up in the lab. <strong>A dual-arm AgileX PiPER or a single Franka arm must open a drawer in a new tabletop cabinet and retrieve a bin.</strong> This combines articulation and contact, a particularly difficult setting in <code>RoboSimReady</code>.</p>
+<ol>
+<li><strong>Initial state.</strong> A coding agent builds a MuJoCo scene <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\hat{W}_0</annotation></semantics></math> from a few phone photos. The planner generates a trajectory <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\tau_0</annotation></semantics></math> to open the drawer and retrieve the bin. For this arm and builder, suppose the historical envelope <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math> allows <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>5</mn><mtext> mm</mtext></mrow><annotation encoding="application/x-tex">\pm 5\text{ mm}</annotation></semantics></math> on visible surfaces, <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>15</mn><mtext> mm</mtext></mrow><annotation encoding="application/x-tex">\pm 15\text{ mm}</annotation></semantics></math> on occluded back faces and <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\pm 0.25</annotation></semantics></math> in the coefficient of friction.</li>
+<li><strong>Forward screening (target time under 1 second, no hardware).</strong>
+<ul>
+<li><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\tau_0</annotation></semantics></math> achieves <strong>100% success</strong> in the nominal scene <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>W</mi><mo>^</mo></mover><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\hat{W}_0</annotation></semantics></math>.</li>
+<li>Across 128 calibrated perturbations in parallel, <strong>the transfer margin <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><msub><mi>τ</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(\tau_0)</annotation></semantics></math> drops to <code>0.28</code></strong>.</li>
+<li>The sensitivity breakdown gives <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>appearance</mtext></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_{\text{appearance}} = 0</annotation></semantics></math>, <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>dyn</mtext></msub><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">S_{\text{dyn}} = 0.04</annotation></semantics></math>, <strong><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>geo</mtext></msub><mo>=</mo><mn>0.61</mn></mrow><annotation encoding="application/x-tex">S_{\text{geo}} = 0.61</annotation></semantics></math> for the occluded inner handle surface and <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>kin</mtext></msub><mo>=</mo><mn>0.35</mn></mrow><annotation encoding="application/x-tex">S_{\text{kin}} = 0.35</annotation></semantics></math> for the drawer rail angle</strong>.</li>
+</ul>
+</li>
+<li><strong>Automatic decisions and stopping.</strong>
+<ul>
+<li>The agent skips the tabletop texture, cabinet material and surrounding clutter. It refines the convex decomposition of the handle’s inner surface to remove a spurious obstruction, then replans a grasp-and-pull trajectory <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\tau_1</annotation></semantics></math> that allows a small angular adjustment through compliance.</li>
+<li>On the next parallel check, <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><msub><mi>τ</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(\tau_1)</annotation></semantics></math> rises to <strong><code>0.94</code> <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>  </mtext><mo>⟹</mo><mtext>  </mtext></mrow><annotation encoding="application/x-tex">\implies</annotation></semantics></math> the trajectory clears the assumed stopping threshold and proceeds to a hardware trial</strong>.</li>
+</ul>
+</li>
+<li><strong>If the real drawer still catches, run the reverse diagnosis in seconds.</strong>
+<ul>
+<li>Pass the failed trial’s joint log <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>q</mi><mtext>real</mtext></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q^{\text{real}}(t)</annotation></semantics></math> to the proprioceptive caliper.</li>
+<li>Suppose <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>act</mtext></msub><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_{\text{act}} \approx 0</annotation></semantics></math>, <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>free-col</mtext></msub><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_{\text{free-col}} \approx 0</annotation></semantics></math> and <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>contact-geo</mtext></msub><mo>=</mo><mn>1.2</mn><mtext> mm</mtext></mrow><annotation encoding="application/x-tex">r_{\text{contact-geo}} = 1.2\text{ mm}</annotation></semantics></math>, consistent with a good grasp. But <strong><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>kin-jam</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{kin-jam}}</annotation></semantics></math> jumps</strong> after a 4 cm pull. The real drawer has a mechanical catch and a maximum travel of 12 cm. The reconstruction gave it an undamped 30 cm slide.</li>
+<li>Update the travel and damping limits for that drawer. Include this type of joint travel error in <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math> so that future checks can account for it.</li>
+</ul>
+</li>
+</ol>
+<p><strong>Every step uses quantities we can compute in the simulator</strong>, without relying on a separate foundation model to judge the outcome.</p>
+</div>
+      </section>
+      <section id="comparison" tabindex="-1">
+        <div class="zh" lang="zh-Hans">
+<h2>4 · 精确坐标：它为什么不是 DR、不是 <code>Narcissus</code>，且能扛住基础模型迭代？</h2>
+<p>为了避免「自己觉得很新、审稿人一眼判重」，必须把这套方案与四个最接近的参照系划出清晰的硬边界：</p>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align:left">参照工作 / 范式</th>
+<th scope="col" style="text-align:left">它们实际做了什么</th>
+<th scope="col" style="text-align:left">本框架的本质区别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="参照工作 / 范式" scope="row" style="text-align:left"><strong>朴素 Domain Randomization (DR)</strong></th>
+<td data-label="它们实际做了什么" style="text-align:left">人工拍脑袋设定宽随机范围，固定仿真器去硬训策略扛噪声</td>
+<td data-label="本框架的本质区别" style="text-align:left">微扰包络由反向真机本体卡尺<strong>实测校准</strong>并带<strong>视角可见性权重</strong>；核心出口不是硬扛噪声，而是用敏感度 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">S_k</annotation></semantics></math> <strong>反向指挥 Real2Sim 场景「修哪里、何时停」</strong></td>
+</tr>
+<tr>
+<th data-label="参照工作 / 范式" scope="row" style="text-align:left"><strong>NVIDIA <code>Narcissus</code></strong>（<code>2612.26114</code>）</th>
+<td data-label="它们实际做了什么" style="text-align:left">5 阶段 Agent 建场景手册 + 9 类手工硬件压测规则 + 人工参与复盘（目前 0 方程、0 公开代码、物理闭环仅 1 个桌面刚体麻将任务）</td>
+<td data-label="本框架的本质区别" style="text-align:left">不做又一个建造器，而是<strong>上游建造器无关的通用双向验证与归因层</strong>——既能定量评测 <code>Narcissus</code>/<code>R2W2R</code>/<code>RoboSimReady</code> 谁会 35/35→0/3，又能用自动化归因替代人工复盘</td>
+</tr>
+<tr>
+<th data-label="参照工作 / 范式" scope="row" style="text-align:left"><strong><code>ActuatorTwin</code> / <code>DexFaith</code></strong></th>
+<td data-label="它们实际做了什么" style="text-align:left">分别专注「空域执行器误差剥离」与「单目人手单向回放忠实度评估」</td>
+<td data-label="本框架的本质区别" style="text-align:left">将执行、空域几何、接触边界、运动副与动态贯通为<strong>单条因果链</strong>，并把反向残差直接闭环到正向新场景的零真机预检与定向修复</td>
+</tr>
+<tr>
+<th data-label="参照工作 / 范式" scope="row" style="text-align:left"><strong><code>SureSim</code> / <code>Betting Certificates</code></strong></th>
+<td data-label="它们实际做了什么" style="text-align:left">黑盒统计学置信区间，用极少真机试验给出总体平均胜率的置信上下界</td>
+<td data-label="本框架的本质区别" style="text-align:left">统计学证书只告诉你「总体大概准不准」，不拆解物理根因也无法指导修场景；本框架拆到<strong>单条轨迹、单个零件、具体物理层</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>更长远的检验：如果基础模型（如 <code>GPT-Ada</code> 这一代）继续狂飙，这个方向会过时吗？</h3>
+<p>这是每一个做具身研究的人在 2026 年底都绕不开的问题——很多做「小策略微调」「手工资产管线」「脆弱 Prompt 编排」的工作，确实随时可能被下一代基模一口吃掉。</p>
+<p>但<strong>双向物理验证与归因</strong>恰恰处于 Bitter Lesson 的顺风侧：</p>
+<ol>
+<li><strong>更强的模型反而放大了单点孪生的脆弱性。</strong> 基模在仿真里写控制代码、做轨迹规划与强化学习搜索的能力越强，就越容易发现连人类构造仿真器时都没预料到的极端接触交互（就像 <code>TRACE</code> 里自己悟出捏乐高凸点）。<strong>生成器与优化器越强，对独立物理校验层的需求不是减弱，而是急剧上升。</strong></li>
+<li><strong>它是 Physical RSI 的「物理编译器类型检查器」。</strong> 未来无论是基模公司做内部 Physical RSI（靠 Real2Sim 与 Sim2Real 双循环持续拉升物理对齐），还是实验室与工业界落地的具身系统，只要还在通过仿真用算力换真机，就永远需要一个轻量化、模型无关的中间层去回答两个最硬的问题：<strong>这次失败究竟是谁的锅？这次新发现的改进凭什么在真机上也成立？</strong></li>
+</ol>
+</div>
+        <div class="en" lang="en">
+<h2>4 · How does this compare with DR and <code>Narcissus</code>, and will better foundation models change the answer?</h2>
+<p>To test the novelty of the proposal, I compare it with four nearby lines of work.</p>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align:left">Approach</th>
+<th scope="col" style="text-align:left">What it does</th>
+<th scope="col" style="text-align:left">What this proposal adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th data-label="Approach" scope="row" style="text-align:left"><strong>Basic domain randomization (DR)</strong></th>
+<td data-label="What it does" style="text-align:left">Train a policy in a fixed simulator to withstand noise sampled from broad, manually chosen ranges.</td>
+<td data-label="What this proposal adds" style="text-align:left"><strong>Calibrate</strong> the perturbations using real robot measurements in the reverse pass, <strong>weight them by visibility</strong>, and use sensitivity <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">S_k</annotation></semantics></math> to <strong>decide where to repair the reconstruction and when to stop</strong>.</td>
+</tr>
+<tr>
+<th data-label="Approach" scope="row" style="text-align:left"><strong>NVIDIA <code>Narcissus</code></strong> (<code>2612.26114</code>)</th>
+<td data-label="What it does" style="text-align:left">A five-stage guide to agent-built scenes, nine categories of manual hardware stress tests and human review. At the time of writing, the paper presents no equations, the code is unavailable and the physical loop covers one tabletop task with rigid mahjong tiles.</td>
+<td data-label="What this proposal adds" style="text-align:left">A <strong>bidirectional validation and attribution method independent of the scene builder</strong> could flag risks such as a drop from 35/35 to 0/3 across <code>Narcissus</code>, <code>R2W2R</code> and <code>RoboSimReady</code>. Automated diagnosis could take over much of the manual review.</td>
+</tr>
+<tr>
+<th data-label="Approach" scope="row" style="text-align:left"><strong><code>ActuatorTwin</code> / <code>DexFaith</code></strong></th>
+<td data-label="What it does" style="text-align:left">Focus respectively on isolating actuator errors in free motion and assessing replay fidelity for human hands from monocular video.</td>
+<td data-label="What this proposal adds" style="text-align:left">Connect execution, free-space geometry, contact boundaries, joint constraints and dynamics in <strong>one causal sequence</strong>. Use the reverse residuals to screen and selectively repair new scenes without probing them on hardware.</td>
+</tr>
+<tr>
+<th data-label="Approach" scope="row" style="text-align:left"><strong><code>SureSim</code> / <code>Betting Certificates</code></strong></th>
+<td data-label="What it does" style="text-align:left">Estimate confidence bounds on overall average success from a small number of hardware trials.</td>
+<td data-label="What this proposal adds" style="text-align:left">Aggregate statistical certificates tell us how reliable a system is on average. Diagnosing <strong>a particular trajectory, part and physical property</strong> gives us a place to start repairing the scene.</td>
+</tr>
+</tbody>
+</table>
+<h3>Will this question still matter as foundation models such as <code>GPT-Ada</code> improve?</h3>
+<p>In late 2026, anyone working on embodied AI has to consider how soon a new foundation model could take over tasks such as fine-tuning small policies, building assets by hand or maintaining elaborate prompts.</p>
+<p>I think <strong>bidirectional physical validation and attribution</strong> fit the argument of the Bitter Lesson for two reasons.</p>
+<ol>
+<li><strong>Stronger models expose more weaknesses in a single twin.</strong> As models get better at writing control code, planning trajectories and searching through reinforcement learning, they find contact configurations even the simulator’s designers may never have considered. Think of the LEGO grasp in <code>TRACE</code>. <strong>The better our generators and optimizers become, the more we need an independent check on the physics.</strong></li>
+<li><strong>This could serve as a type checker for Physical RSI.</strong> A foundation model developer might use Real2Sim and Sim2Real loops internally to keep improving physical alignment. A research lab or an industrial robotics team might use simulation to trade compute for time on hardware. Both need a lightweight, model-independent way to answer two questions. <strong>What caused this failure? What evidence do we have that a newly discovered improvement will carry over to hardware?</strong></li>
+</ol>
+</div>
+      </section>
+      <section id="limits" tabindex="-1">
+        <div class="zh" lang="zh-Hans">
+<h2>5 · 诚实的边界与下一步：先跑起来证伪什么？</h2>
+<p>好的研究构想不能靠漂亮文章自证，必须先把<strong>自己可能错在哪里</strong>和<strong>怎么用最小代价先跑起来证伪</strong>写清楚。</p>
+<h3>三个必须坦诚面对的真实边界</h3>
+<ol>
+<li><strong>残差包络 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math> 无法预知「完全不可见的内部隐藏机制」</strong>：例如抽屉内部看不见的机械暗扣、密封盒里偏心的隐藏配重、或刚性外观下的弹性卡槽。历史校准只能覆盖该建造器与视觉传感的统计误差分布，因此正向裕量 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> 是<strong>高置信的事前过滤器</strong>（砍掉绝大多数虚假涨分与脆弱轨迹），而非 100% 零失误保证——这也是为什么反向模块 3.1 的快速归因同样不可或缺。</li>
+<li><strong>无动捕、无触觉条件下的第 5 项 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>dyn</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{dyn}}</annotation></semantics></math> 存在观测盲区</strong>：前 4 项残差（执行、空域碰撞、接触表面、关节约束）几乎纯靠机器人本体 <code>FK(q)</code> 与仿真器几何查询即可达到毫米级精度，极其扎实；唯独第 5 项在面对「物体在指尖发生极细微手内打滑但尚未掉落」时，仅靠普通外置 RGB-D 局部前景变化可能出现信噪比不足。</li>
+<li><strong>当前聚焦轨迹求解，向闭环视觉策略的扩展留有清晰接口</strong>：初期围绕<strong>零训练轨迹求解</strong>把双向轨迹 Gap 打透，避免了视觉策略训练混淆物理评估；未来若扩展到闭环 RGB-D 策略或 VLA，只需在正向微扰池中并入相机光照/视角扰动并计算 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>vision</mtext></msub></mrow><annotation encoding="application/x-tex">S_{\text{vision}}</annotation></semantics></math>，整套双向结构无需推倒重写。</li>
+</ol>
+<h3>下一步：用最小诊断实验「先跑起来」</h3>
+<p>在动笔写完整立项文档或投入大规模真机采集之前，按两阶段快速验证（先远程、后真机），并预设清晰的 <strong>继续 / 推翻</strong> 标准：</p>
+<ol>
+<li><strong>阶段一（远程公开数据 + 可控故障注入，验证核心机制是否成立）</strong>：
+<ul>
+<li><strong>可控故障注入台</strong>：在 <code>InSpatio-R2S2R</code> 双臂 PiPER MuJoCo 环境里，人为注入单故障与混合故障（执行滞后 + 外参/几何偏移 + 关节卡滞/摩擦失配），检验反向 5 级「本体卡尺」在不看真值时能否准确拆解出真正根因，而不出现严重层间混淆。</li>
+<li><strong>公开硬基准验证</strong>：在 <code>RoboSimReady</code> 公开铰接与 DROID 回放场景上，检验两点——(a) 正向迁移裕量 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> 预测真实/Oracle 成败的区分度（AUROC）是否显著碾压 SSIM、VLM 裁判与名义仿真分；(b) 把敏感度 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">S_k</annotation></semantics></math> 接回 Coding Agent 做定向精修后，能否在显著降低总时间/Token 成本的同时，大幅拉升铰接开门与忠实回放通过率（直接打出 <strong>Cost–Transfer 帕累托前沿</strong>）。</li>
+</ul>
+</li>
+<li><strong>阶段二（双平台真机双向验证，验证通用性）</strong>：
+<ul>
+<li>在实验室的<strong>单臂 Franka</strong> 与<strong>双臂松灵 PiPER</strong> 两套不同动力学特性的平台上，覆盖<strong>刚体抓取、紧净空放置、铰接开关</strong>三类通用操作，实测反向归因准确率、正向 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> 与真实成功率的校准度，以及定向闭环精修带来的真实迁移收益。</li>
+<li>如果第 1 阶段在公开数据和故障注入台上，就发现无动捕接触时刻 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">t_c</annotation></semantics></math> 噪声过大导致层 2/3 严重混淆，或者可见性加权微扰的 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> 预测力不显著优于简单基线——那就果断复盘、调整底层表征，绝不拿一套「听起来优雅但跑不稳」的叙事硬撑。</li>
+</ul>
+</li>
+</ol>
+</div>
+        <div class="en" lang="en">
+<h2>5 · What are the limits, and what should we try to falsify first?</h2>
+<p>A persuasive essay cannot establish that a research idea works. We need to spell out <strong>where we might be wrong</strong> and <strong>how to find out at the lowest cost</strong>.</p>
+<h3>Three limitations to take seriously</h3>
+<ol>
+<li><strong>The residual envelope <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi mathvariant="normal">Σ</mi><mo>^</mo></mover><mtext>res</mtext></msub></mrow><annotation encoding="application/x-tex">\hat{\Sigma}_{\text{res}}</annotation></semantics></math> cannot anticipate a completely hidden mechanism.</strong> Think of an internal drawer catch, an off-center weight in a sealed box or a flexible clip that looks rigid. Historical calibration can only cover the distribution of errors we observe for a builder and its visual sensors. The intended role of the forward margin <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> is <strong>to screen out fragile trajectories and spurious gains before deployment</strong>. It cannot guarantee success. That is why a quick reverse diagnosis, as described in Section 3.1, still matters.</li>
+<li><strong>Without motion capture or touch, the fifth residual <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mtext>dyn</mtext></msub></mrow><annotation encoding="application/x-tex">r_{\text{dyn}}</annotation></semantics></math> has a blind spot.</strong> For the first four residuals (execution, free-space geometry, contact surfaces and joint constraints), <code>FK(q)</code> and geometry queries in the simulator can in principle provide millimeter-scale measurements. For the fifth, an object may slip just slightly between the fingertips without falling. A conventional external RGB-D camera may pick up too little local foreground motion to distinguish the slip from noise.</li>
+<li><strong>The initial scope is trajectory planning, with a path to closed-loop visual policies.</strong> I would start with <strong>trajectory planning that requires no training</strong> to study the transfer gap in both directions without conflating physical evaluation with policy learning. For a closed-loop RGB-D policy or a vision–language–action model (VLA), we could add perturbations to lighting and camera viewpoint in the forward batch and measure <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mtext>vision</mtext></msub></mrow><annotation encoding="application/x-tex">S_{\text{vision}}</annotation></semantics></math> while retaining the same two-way structure.</li>
+</ol>
+<h3>A minimal diagnostic experiment</h3>
+<p>Before writing a full proposal or collecting a large hardware dataset, I would run two stages, first remotely and then on real robots, with explicit criteria for <strong>continuing or rejecting the approach</strong>.</p>
+<ol>
+<li><strong>Stage one uses public data and controlled fault injection to test the mechanism remotely.</strong>
+<ul>
+<li><strong>Controlled faults.</strong> In the dual-arm PiPER MuJoCo environment from <code>InSpatio-R2S2R</code>, inject individual and combined faults involving actuator lag, shifts in camera extrinsics or geometry, jammed joints and incorrect friction. Withhold the fault labels from the five-stage reverse diagnosis. Can the proprioceptive caliper recover the true causes without confusing one stage with another?</li>
+<li><strong>Public benchmarks.</strong> Use the articulation and DROID replay scenes in <code>RoboSimReady</code> to test two predictions. First, does forward margin <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> predict hardware or oracle success with substantially higher AUROC than SSIM, a VLM judge and the nominal simulation score? Second, does feeding sensitivity <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">S_k</annotation></semantics></math> back to the coding agent improve door opening and faithful replay while cutting time and token costs? Plot the <strong>Pareto frontier of cost versus transfer performance</strong>.</li>
+</ul>
+</li>
+<li><strong>Stage two tests generalization in both directions on two hardware platforms.</strong>
+<ul>
+<li>Use a <strong>single Franka arm</strong> and a <strong>dual-arm AgileX PiPER</strong> in the lab. They have different dynamics. Test <strong>rigid-object grasping, placement with tight clearances, and opening and closing articulated objects</strong>. Measure reverse diagnostic accuracy, calibration of forward margin <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> against observed success, and the transfer gains from targeted refinement.</li>
+<li>Stop and revisit the representation if the first stage shows that noisy contact timing <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">t_c</annotation></semantics></math> without motion capture makes stages 2 and 3 hard to distinguish, or if visibility-weighted <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> fails to predict outcomes substantially better than simple baselines. An appealing account of the physics is worth little if it fails these tests.</li>
+</ul>
+</li>
+</ol>
+</div>
+      </section>
+      <section id="closing" tabindex="-1">
+        <div class="zh" lang="zh-Hans">
+<h2>结语</h2>
+<p>回过头看，具身智能的仿真热潮其实正在经历一次和软件工程非常相似的成熟过程：最早大家兴奋于「终于能把代码写出来了」，紧接着就会撞上「代码越写越快，但线上越跑越崩」的墙，于是真正决定工程上限的，变成了<strong>编译器、静态检查、单元测试与故障定位器</strong>。</p>
+<p>当基础模型把「建一个仿真世界」的成本打到越来越低，Real2Sim2Real 真正稀缺的或许不再是下一个更花哨的场景生成器，而是这把安静、通用、讲物理道理的<strong>双向验证标尺</strong>。先在真实数据和代码里把它跑起来，看看它究竟能切开多少真问题，再决定往多深走。</p>
+</div>
+        <div class="en" lang="en">
+<h2>Closing thoughts</h2>
+<p>The current enthusiasm for simulation in embodied AI reminds me of a familiar transition in software engineering. At first, everyone is excited that we can finally generate working code. Then we find we can write it faster than we can keep production systems running reliably. <strong>Compilers, static checks, unit tests and fault localization</strong> become central to how far we can go.</p>
+<p>As foundation models drive down the cost of building simulated worlds, the scarce resource in Real2Sim2Real may well be <strong>a general way to validate the physics in both directions</strong>. I would start by running it on real data and code. How many genuine problems can it diagnose? That will tell us how far to take it.</p>
+</div>
+      </section>
+      <p class="topics">Real2Sim2Real · <span lang="zh-Hans" class="zh">双向物理验证 · 因果归因</span><span lang="en" class="en">Physical validation · Causal attribution</span> · Physical RSI</p>
+      <footer class="end"><a href="../" data-local>←　<span lang="zh-Hans" class="zh">全部文章</span><span lang="en" class="en">All posts</span></a><a href="#top"><span lang="zh-Hans" class="zh">返回顶部</span><span lang="en" class="en">Back to top</span>　↑</a></footer>
+    </article>
+  </div>
+</main>
+<footer class="sitefoot wrap">
+  <a href="../../">←　Shuo Liang</a>
+  <a href="../feed.xml" class="feed" aria-label="Atom feed"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="4" cy="16" r="1" fill="currentColor"/><path d="M3 9a8 8 0 0 1 8 8M3 3a14 14 0 0 1 14 14"/></svg>Atom</a>
+</footer>
+</body>
+</html>

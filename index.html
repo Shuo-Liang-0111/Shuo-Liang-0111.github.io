@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shuo Liang · 梁朔</title>
 <link rel="canonical" href="https://shuo-liang-0111.github.io/">
+<link rel="alternate" type="application/atom+xml" title="Shuo Liang · Blog" href="blogs/feed.xml">
 <meta name="description" content="Shuo Liang (梁朔) is an undergraduate researcher at Xidian University working on embodied agents and world models. Selected work includes ARC-AGI-3D, RA-Bench (ICLR 2027) and AAAWorld.">
 <meta name="author" content="Shuo Liang">
 <meta name="theme-color" content="#9fcbd4">
@@ -41,6 +42,7 @@
       "url": "https://shuo-liang-0111.github.io/",
       "image": "https://shuo-liang-0111.github.io/images/avatar.webp",
       "email": "mailto:liangshuo0111@gmail.com",
+      "mainEntityOfPage": "https://shuo-liang-0111.github.io/",
       "jobTitle": "Undergraduate Researcher",
       "affiliation": [
         { "@type": "Organization", "name": "Xidian University" },
@@ -660,6 +662,17 @@ summary{cursor:pointer;color:var(--accent);font-weight:550}
 .duo::before{grid-column:1/-1}
 .duo .sec-h{font-size:clamp(1.47rem,2.2vw,1.8rem)}
 .duo a{color:var(--ink)}
+.journal{padding-bottom:0}
+.journal-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:0 0 20px;border-bottom:1px solid var(--hair-strong)}
+.journal-head .u{font-size:.93rem;font-weight:550}
+.note{display:grid;align-items:center;grid-template-columns:minmax(180px,26%) minmax(0,1fr);gap:clamp(20px,4vw,54px);padding:30px 0 0}
+.note img{width:100%;height:auto;background:var(--wash);border-radius:6px}
+[data-theme="dark"] .note img{background:#e1d7c6}
+.note-meta{color:var(--accent);font-size:.875rem;font-weight:550}
+.note h3{max-width:35ch;margin:7px 0 10px;font:500 clamp(1.55rem,2.5vw,2rem)/1.27 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.note h3 a,.note-meta a{text-decoration:none}
+.note p:last-child{color:var(--ink-2);max-width:66ch;font-size:.98rem;line-height:1.65}
+.note-meta a{margin-left:10px;border-bottom:1px solid var(--rule)}
 
 /* ── Contact Horizon ─────────────────────────────────────── */
 .contact{
@@ -831,14 +844,16 @@ html:has(.lightbox[open]){overflow:hidden}
 @media (max-width:860px){
   .questions{grid-template-columns:1fr}
   .q p{margin-top:4px}
-  .nav-link{padding-inline:9px}
+  .nav-link{padding-inline:7px}
   .tagline{max-width:21em}
 }
-@media (max-width:740px){
+@media (max-width:800px){
   .nav-track{display:none}
   .nav-menu-btn{display:inline-flex}
   .nav-actions{margin-left:0;gap:7px}
   .nav .pill{padding:9px 13px}
+}
+@media (max-width:740px){
   .paper{grid-template-columns:1fr;gap:20px}
   .visual,.demo{grid-area:auto;max-width:480px;justify-self:center}
   #arc-agi-3d .paper-text{display:contents}
@@ -848,6 +863,10 @@ html:has(.lightbox[open]){overflow:hidden}
   .paper-links{row-gap:3px}
   .duo{grid-template-columns:1fr}
   .duo section+section{margin-top:28px}
+  .note{grid-template-columns:1fr}
+  .note img{height:clamp(154px,47vw,236px);object-fit:contain}
+  .journal-head{padding-bottom:15px}
+  .journal-head .u{font-size:.88rem}
 }
 @media (max-width:640px){
   body{font-size:1rem}
@@ -956,6 +975,7 @@ html:not(.js) .visual{cursor:auto}
       <a class="nav-link" href="#papers">Papers</a>
       <a class="nav-link" href="#experience">Experience</a>
       <a class="nav-link" href="#research">Research</a>
+      <a class="nav-link" href="blogs/">Blog</a>
       <a class="nav-link" href="#contact">Contact</a>
     </div>
     <div class="nav-actions">
@@ -980,6 +1000,7 @@ html:not(.js) .visual{cursor:auto}
     <a href="#papers">Papers</a>
     <a href="#experience">Experience</a>
     <a href="#research">Research</a>
+    <a href="blogs/">Blog</a>
     <a href="#contact">Contact</a>
   </div>
 </div>
@@ -1013,6 +1034,7 @@ html:not(.js) .visual{cursor:auto}
         <a class="u" href="#rabench">RA-Bench · ICLR 2027<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12m-5-5 5 5 5-5"/></svg></a>
       </p>
       <p class="links socials">
+        <a class="u" href="blogs/">Blog</a>
         <a class="u" href="mailto:liangshuo0111@gmail.com">Email</a>
         <a class="u" aria-label="Google Scholar" href="https://scholar.google.com/citations?user=TbHrq8gAAAAJ" target="_blank" rel="noopener noreferrer"><span><span class="google">Google </span>Scholar</span><svg class="ext-ico" aria-hidden="true"><use href="#ico-ext"/></svg></a>
         <a class="u" href="https://github.com/Shuo-Liang-0111" target="_blank" rel="noopener noreferrer">GitHub<svg class="ext-ico" aria-hidden="true"><use href="#ico-ext"/></svg></a>
@@ -1250,9 +1272,26 @@ html:not(.js) .visual{cursor:auto}
     </div>
   </section>
 
+  <section class="sec wrap journal" id="blog">
+    <div class="journal-head">
+      <h2 class="sec-h">Blog</h2>
+      <a class="u" href="blogs/">All posts <span aria-hidden="true">→</span></a>
+    </div>
+    <article class="note">
+      <a href="blogs/real2sim-validation/" aria-label="Read the original Chinese essay on Real2Sim">
+        <img src="blogs/real2sim-validation/drawer.svg" width="480" height="326" loading="lazy" alt="A drawer with its contact point and simulated travel marked">
+      </a>
+      <div>
+        <p class="note-meta"><time datetime="2026-12-23">Dec 23, 2026</time> · Research note <a href="blogs/real2sim-validation/?lang=zh" lang="zh-Hans">中文</a><a href="blogs/real2sim-validation/?lang=en">EN</a></p>
+        <h3><a href="blogs/real2sim-validation/?lang=en">Beyond Visual Similarity</a></h3>
+        <p>A simulated drawer opens perfectly. The real one jams. Can a robot’s own motion tell us which part of the simulation to fix?</p>
+      </div>
+    </article>
+  </section>
+
   <div class="sec wrap duo">
     <section>
-      <h2 class="sec-h">Writing</h2>
+      <h2 class="sec-h">Elsewhere</h2>
       <p>I write in Chinese on <a href="https://www.xiaohongshu.com/user/profile/6a5a3bb0000000000e03dc01" target="_blank" rel="noopener noreferrer">Xiaohongshu</a> about the papers I read, the benchmarks I build, and what goes wrong along the way.</p>
     </section>
     <section>
@@ -1280,7 +1319,7 @@ html:not(.js) .visual{cursor:auto}
       <a class="u" href="files/Shuo_Liang_CV.pdf" target="_blank" rel="noopener noreferrer">CV<svg class="ext-ico" aria-hidden="true"><use href="#ico-ext"/></svg></a>
     </p>
   </div>
-  <p class="fine">Shuo Liang &nbsp;·&nbsp; Updated <time datetime="2026-12-18">December 2026</time> &nbsp;·&nbsp; <a href="#top">Back to top ↑</a></p>
+  <p class="fine">Shuo Liang &nbsp;·&nbsp; Updated <time datetime="2026-12-23">December 2026</time> &nbsp;·&nbsp; <a href="#top">Back to top ↑</a></p>
 </footer>
 
 <dialog id="demo-dialog" class="lightbox" aria-labelledby="demo-title">
@@ -1522,8 +1561,8 @@ void main(){
   const drawerLinks = $$('#mobile-drawer a');
   const menuBtn = $('.nav-menu-btn');
   const readBar = $('.read-bar i');
-  const menuLayout = matchMedia('(max-width:740px)');
-  const sectionIds = drawerLinks.map(a => a.getAttribute('href').slice(1));
+  const menuLayout = matchMedia('(max-width:800px)');
+  const sectionIds = drawerLinks.map(a => a.hash.slice(1) || 'blog');
   const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
   let activeId = '';
 
@@ -1543,12 +1582,12 @@ void main(){
     activeId = id;
     let activeLink = null;
     for (const a of navLinks) {
-      const match = a.getAttribute('href') === '#' + id;
+      const match = (a.hash.slice(1) || 'blog') === id;
       if (match) { a.setAttribute('aria-current', 'location'); activeLink = a; }
       else a.removeAttribute('aria-current');
     }
     for (const a of drawerLinks) {
-      if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'location');
+      if ((a.hash.slice(1) || 'blog') === id) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
     }
     positionIndicator(activeLink);
